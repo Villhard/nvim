@@ -17,18 +17,7 @@ vim.opt.langmap = 'ФИСВУАПРШОЛДЬТЩЗЙКЫЕГМЦЧНЯ;ABCDEFGH
   --   Ж->: (cmdline)  Б-><  Ю->> (visual indent)  Э->"  Х->{  Ъ->}  Ё->~
   .. [[ю.ё`х[ъ]э'Ж:Б<Ю>Э"Х{Ъ}Ё~]]
 
--- 'langmap' does not translate the keys of a multi-key mapping (<Space>ц never matches <leader>w),
--- so every <leader> mapping is also registered with its Russian-layout keys.
-local ru_keys = { w = 'ц', b = 'и', d = 'в', c = 'с', o = 'щ' }
-
----@param keys string keys after <leader>
----@param rhs string
----@param desc string
-local function leader_map(keys, rhs, desc)
-  vim.keymap.set('n', '<leader>' .. keys, rhs, { desc = desc })
-  local ru = keys:gsub('.', ru_keys)
-  if ru ~= keys then vim.keymap.set('n', '<leader>' .. ru, rhs, { desc = desc }) end
-end
+local leader_map = require('custom.leader').leader_map
 
 leader_map('w', '<cmd>write<CR>', '[W]rite file')
 leader_map('bd', '<cmd>bdelete<CR>', '[B]uffer [D]elete')

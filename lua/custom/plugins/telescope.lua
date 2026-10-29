@@ -93,3 +93,10 @@ require('telescope').setup {
     grep_string = { additional_args = function() return rg_search_args end },
   },
 }
+
+local leader_map = require('custom.leader').leader_map
+leader_map('p', '<cmd>Telescope find_files<CR>', 'Find files')
+leader_map('ef', '<cmd>Telescope live_grep<CR>', 'Grep project text')
+leader_map('eo', '<cmd>Telescope lsp_document_symbols<CR>', 'Document symbols')
+leader_map(';', '<cmd>Telescope lsp_document_symbols<CR>', 'Document symbols')
+leader_map('R', '<cmd>Telescope lsp_dynamic_workspace_symbols<CR>', 'Workspace symbols')
