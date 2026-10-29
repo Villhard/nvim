@@ -24,5 +24,3 @@ vim.keymap.set('n', '<leader>bd', '<cmd>bdelete<CR>', { desc = '[B]uffer [D]elet
 vim.keymap.set('n', '<leader><leader>', 'za', { desc = 'Toggle fold under cursor' })
 vim.keymap.set('n', '<leader>c', 'zM', { desc = '[C]lose all folds' })
 vim.keymap.set('n', '<leader>o', 'zR', { desc = '[O]pen all folds' })
-
-require('nvim-treesitter').install { 'go', 'gomod', 'gosum', 'gowork', 'javascript', 'json', 'python', 'tsx', 'typescript' }

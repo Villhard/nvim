@@ -1,5 +1,8 @@
 local M = {}
 
+---@type function|nil
+local raw_set
+
 -- 'langmap' does not translate the keys of a multi-key mapping (<Space>ц never matches <leader>w),
 -- so every <leader> and g mapping of this config is also registered with its Russian-layout keys.
 local en = [[qwertyuiop[]asdfghjkl;'zxcvbnm,./`QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>?~]]
@@ -47,15 +50,16 @@ end
 -- Replaces vim.keymap.set so that mappings made by this config get a Russian twin.
 -- Calls from plugin code (outside stdpath('config')) are left alone: their keys are not ours to change.
 function M.setup()
-  local set = vim.keymap.set
-  local config = vim.fn.stdpath 'config'
+  -- Kept across repeated setup() calls (:source init.lua) so the wrapper is never wrapped again.
+  raw_set = raw_set or vim.keymap.set
+  local config = vim.fn.stdpath 'config' .. '/'
 
   rawset(vim.keymap, 'set', function(mode, lhs, rhs, opts)
-    set(mode, lhs, rhs, opts)
+    raw_set(mode, lhs, rhs, opts)
     local source = debug.getinfo(2, 'S').source
     if source:sub(1, 1) ~= '@' or not vim.startswith(source:sub(2), config) then return end
     local twin = ru_lhs(lhs)
-    if twin then set(mode, twin, rhs, opts) end
+    if twin then raw_set(mode, twin, rhs, opts) end
   end)
 end
 
