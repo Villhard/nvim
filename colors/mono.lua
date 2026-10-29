@@ -325,6 +325,18 @@ end
 hi("DiagnosticDeprecated", { gui = "strikethrough" })
 
 -- =============================================================================
+-- LSP SEMANTIC TOKENS
+-- =============================================================================
+-- Semantic tokens outrank treesitter, and their default links break the rules above: calls turn bold
+-- (@lsp.type.function -> Function), decorators plain, keyword arguments plain, Go escapes green.
+-- Emptied, they leave the treesitter colors; only the deprecated strikethrough is kept.
+for name in pairs(vim.api.nvim_get_hl(0, {})) do
+    if name:find "^@lsp%." and name ~= "@lsp.mod.deprecated" then
+        vim.api.nvim_set_hl(0, name, {})
+    end
+end
+
+-- =============================================================================
 -- CURSOR
 -- =============================================================================
 hi("Cursor", { guibg = palette.cursor })
