@@ -58,7 +58,12 @@ local palette = {
     remove = "#722529",
     change = "#243447",
     change_text = "#34506e",
+    add_fg = "#8dda9e",
+    remove_fg = "#ff5f5f",
+    change_fg = "#5fd7ff",
     error = "#ff3f7f",
+    warning = "#ffaf00",
+    info = "#00afff",
     cursor = "#8787af",
 }
 
@@ -80,7 +85,12 @@ if bg == "light" then
     palette.remove = "#da8d8d"
     palette.change = "#b8d8f0"
     palette.change_text = "#7ab5e0"
+    palette.add_fg = "#397939"
+    palette.remove_fg = "#b3002d"
+    palette.change_fg = "#0069a8"
     palette.error = "#d5005e"
+    palette.warning = "#8f6000"
+    palette.info = "#005f87"
 end
 -- mono:end
 
@@ -250,6 +260,9 @@ link("diffRemoved", "DiffDelete")
 hi("StatusLine", { guifg = palette.fg, guibg = palette.elevated, gui = "bold" })
 hi("StatusLineNC", { guifg = palette.muted, guibg = palette.subtle })
 hi("WinSeparator", { guifg = palette.muted, guibg = palette.bg })
+hi("WinBar", { guifg = palette.fg, guibg = palette.bg, gui = "bold" })
+hi("WinBarNC", { guifg = palette.muted, guibg = palette.bg })
+hi("CursorColumn", { guibg = palette.subtle })
 hi("TabLine", { guifg = palette.muted, guibg = palette.bg })
 hi("TabLineFill", { guifg = palette.muted, guibg = palette.bg })
 hi("TabLineSel", { guibg = palette.elevated, gui = "bold,reverse" })
@@ -291,7 +304,25 @@ hi("SpellRare", { guisp = palette.error, gui = "undercurl" })
 hi("Error", { guifg = palette.error, guibg = palette.bg, gui = "bold,reverse" })
 hi("ErrorMsg", { guibg = palette.error })
 hi("WarningMsg", { guifg = palette.fg })
+hi("OkMsg", { guifg = palette.add_fg })
 link("Todo", "Comment")
+
+-- =============================================================================
+-- DIAGNOSTICS
+-- =============================================================================
+-- Without these the built-in pastels stay, the same in both themes and unreadable on the light one.
+local diagnostics = {
+    Error = palette.error,
+    Warn = palette.warning,
+    Info = palette.info,
+    Hint = palette.muted,
+    Ok = palette.add_fg,
+}
+for name, color in pairs(diagnostics) do
+    hi("Diagnostic" .. name, { guifg = color })
+    hi("DiagnosticUnderline" .. name, { guisp = color, gui = "undercurl" })
+end
+hi("DiagnosticDeprecated", { gui = "strikethrough" })
 
 -- =============================================================================
 -- CURSOR
@@ -312,9 +343,10 @@ hi("qfFileName", { gui = "bold" })
 -- =============================================================================
 -- MISC LINKS
 -- =============================================================================
-link("Added", "Normal")
-link("Changed", "Normal")
-link("Removed", "Normal")
+-- Git statuses and gutter signs (gitsigns links to these) use the diff text colors.
+hi("Added", { guifg = palette.add_fg })
+hi("Changed", { guifg = palette.change_fg })
+hi("Removed", { guifg = palette.remove_fg })
 link("Boolean", "Constant")
 link("Float", "Constant")
 link("Number", "Constant")
@@ -330,3 +362,34 @@ link("Debug", "Special")
 -- =============================================================================
 -- Matched characters in results; the default link to Special is plain text here.
 hi("TelescopeMatching", { guifg = palette.fg, gui = "bold,underline" })
+
+-- =============================================================================
+-- NEOTEST
+-- =============================================================================
+-- neotest sets its own fixed colors only for groups the theme leaves undefined.
+hi("NeotestPassed", { guifg = palette.add_fg })
+hi("NeotestFailed", { guifg = palette.error })
+hi("NeotestRunning", { guifg = palette.warning })
+hi("NeotestWatching", { guifg = palette.warning })
+hi("NeotestSkipped", { guifg = palette.muted })
+hi("NeotestNamespace", { guifg = palette.fg })
+hi("NeotestFile", { guifg = palette.fg })
+hi("NeotestDir", { guifg = palette.fg })
+hi("NeotestIndent", { guifg = palette.noise })
+hi("NeotestExpandMarker", { guifg = palette.muted })
+hi("NeotestAdapterName", { guifg = palette.fg, gui = "bold" })
+hi("NeotestWinSelect", { guifg = palette.fg, gui = "bold" })
+hi("NeotestMarked", { guifg = palette.fg, gui = "bold" })
+hi("NeotestTarget", { guifg = palette.fg, gui = "bold" })
+
+-- =============================================================================
+-- GITSIGNS
+-- =============================================================================
+-- gitsigns computes its staged colors once from the colors at hand and keeps them on every later
+-- ColorScheme, so they would stay from the first scheme. Emptied here, it derives them again from Added,
+-- Changed and Removed of this theme and background.
+for name in pairs(vim.api.nvim_get_hl(0, {})) do
+    if name:find "^GitSignsStaged" or name == "GitSignsDiffStaged" then
+        vim.api.nvim_set_hl(0, name, {})
+    end
+end
