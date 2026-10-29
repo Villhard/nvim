@@ -834,6 +834,7 @@ do
   -- Formatter per filetype. A filetype missing here is not formatted on save.
   -- Dockerfile and SQL are left out on purpose: sqls may offer LSP formatting, and lsp_format = 'fallback' would use it.
   local formatters_by_ft = {
+    lua = { 'stylua' },
     python = { 'ruff_format' },
     go = { 'goimports' },
     javascript = { 'prettier' },
