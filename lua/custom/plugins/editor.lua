@@ -3,6 +3,30 @@ vim.o.swapfile = false
 -- Long lines run past the window edge instead of wrapping
 vim.o.wrap = false
 
+-- Indent width when guess-indent has nothing to detect (a new or flat file):
+-- 4 spaces, 2 for languages whose formatters use 2, a tab shown as 4 columns.
+vim.o.expandtab = true
+vim.o.shiftwidth = 4
+vim.o.tabstop = 4
+vim.o.softtabstop = -1
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = { 'lua', 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'json', 'jsonc', 'html', 'css', 'scss' },
+  callback = function() vim.bo.shiftwidth = 2 end,
+})
+
+-- guess-indent runs after the ftplugins and the widths above so the detected indent of a file wins;
+-- its own BufReadPost autocmd fires before FileType and would be overwritten. .editorconfig still wins.
+-- A tab-indented file indents by one tab, whatever shiftwidth the filetype sets.
+vim.pack.add { 'https://github.com/NMAC427/guess-indent.nvim' }
+require('guess-indent').setup { auto_cmd = false, on_tab_options = { expandtab = false, shiftwidth = 0 } }
+vim.api.nvim_create_autocmd('FileType', {
+  callback = function(args) require('guess-indent').set_from_buffer(args.buf, true, true) end,
+})
+
+-- Python indents with the built-in python#GetIndent, not treesitter (see init.lua):
+-- one shiftwidth inside brackets and a closing bracket at the opening line, as ruff format does
+vim.g.python_indent = { open_paren = 'shiftwidth()', nested_paren = 'shiftwidth()', continue = 'shiftwidth()', closed_paren_align_last_line = false }
+
 -- Folds come from treesitter; open everything by default
 vim.o.foldmethod = 'expr'
 vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'

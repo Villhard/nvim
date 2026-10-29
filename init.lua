@@ -341,13 +341,7 @@ do
   --
   -- For most plugins its not enough to install them, you also need to call their `.setup()` to start them.
   --
-  -- For example, lets say we want to install `guess-indent.nvim` - a plugin for
-  -- automatically detecting and setting the indentation.
-  --
-  -- We first install it from https://github.com/NMAC427/guess-indent.nvim
-  -- and then call its `setup()` function to start it with default settings.
-  vim.pack.add { gh 'NMAC427/guess-indent.nvim' }
-  require('guess-indent').setup {}
+  -- guess-indent lives in lua/custom/plugins/editor.lua next to the indent defaults it overrides.
 
   -- Here is a more advanced configuration example that passes options to `gitsigns.nvim`
   --
@@ -1023,8 +1017,9 @@ do
     -- in case there is no indent query, the indentexpr will fallback to the vim's built in one
     local has_indent_query = vim.treesitter.query.get(language, 'indents') ~= nil
 
-    -- Enable treesitter based indentation
-    if has_indent_query then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
+    -- Enable treesitter based indentation. Python keeps the built-in python#GetIndent:
+    -- it keeps an indent removed by hand on an empty line, treesitter puts it back
+    if has_indent_query and language ~= 'python' then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
   end
 
   local available_parsers = require('nvim-treesitter').get_available()
