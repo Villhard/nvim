@@ -18,12 +18,11 @@ dap.listeners.before.event_exited['dapui'] = dapui.close
 require('dap-go').setup {}
 require('dap-python').setup(vim.fn.stdpath 'data' .. '/mason/packages/debugpy/venv/bin/python')
 
-local leader_map = require('custom.leader').leader_map
-leader_map('dd', dap.continue, 'Debug: start')
-leader_map('dc', dap.continue, 'Debug: continue')
-leader_map('ds', dap.terminate, 'Debug: stop')
-leader_map('db', dap.toggle_breakpoint, 'Debug: toggle breakpoint')
-leader_map('do', dap.step_over, 'Debug: step over')
-leader_map('di', dap.step_into, 'Debug: step into')
-leader_map('du', dap.step_out, 'Debug: step out')
-leader_map('ed', dapui.toggle, 'Debug: toggle UI')
+vim.keymap.set('n', '<leader>dd', dap.continue, { desc = 'Debug: start' })
+vim.keymap.set('n', '<leader>dc', dap.continue, { desc = 'Debug: continue' })
+vim.keymap.set('n', '<leader>ds', dap.terminate, { desc = 'Debug: stop' })
+vim.keymap.set('n', '<leader>db', dap.toggle_breakpoint, { desc = 'Debug: toggle breakpoint' })
+vim.keymap.set('n', '<leader>do', dap.step_over, { desc = 'Debug: step over' })
+vim.keymap.set('n', '<leader>di', dap.step_into, { desc = 'Debug: step into' })
+vim.keymap.set('n', '<leader>du', dap.step_out, { desc = 'Debug: step out' })
+vim.keymap.set('n', '<leader>ed', dapui.toggle, { desc = 'Debug: toggle UI' })

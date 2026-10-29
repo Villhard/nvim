@@ -17,14 +17,12 @@ vim.opt.langmap = 'ФИСВУАПРШОЛДЬТЩЗЙКЫЕГМЦЧНЯ;ABCDEFGH
   --   Ж->: (cmdline)  Б-><  Ю->> (visual indent)  Э->"  Х->{  Ъ->}  Ё->~
   .. [[ю.ё`х[ъ]э'Ж:Б<Ю>Э"Х{Ъ}Ё~]]
 
-local leader_map = require('custom.leader').leader_map
-
-leader_map('w', '<cmd>write<CR>', '[W]rite file')
-leader_map('bd', '<cmd>bdelete<CR>', '[B]uffer [D]elete')
+vim.keymap.set('n', '<leader>w', '<cmd>write<CR>', { desc = '[W]rite file' })
+vim.keymap.set('n', '<leader>bd', '<cmd>bdelete<CR>', { desc = '[B]uffer [D]elete' })
 
 -- Folds - same keys as in the IDE vim configs
 vim.keymap.set('n', '<leader><leader>', 'za', { desc = 'Toggle fold under cursor' })
-leader_map('c', 'zM', '[C]lose all folds')
-leader_map('o', 'zR', '[O]pen all folds')
+vim.keymap.set('n', '<leader>c', 'zM', { desc = '[C]lose all folds' })
+vim.keymap.set('n', '<leader>o', 'zR', { desc = '[O]pen all folds' })
 
 require('nvim-treesitter').install { 'go', 'gomod', 'gosum', 'gowork', 'javascript', 'json', 'python', 'tsx', 'typescript' }

@@ -94,9 +94,8 @@ require('telescope').setup {
   },
 }
 
-local leader_map = require('custom.leader').leader_map
-leader_map('p', '<cmd>Telescope find_files<CR>', 'Find files')
-leader_map('ef', '<cmd>Telescope live_grep<CR>', 'Grep project text')
-leader_map('eo', '<cmd>Telescope lsp_document_symbols<CR>', 'Document symbols')
-leader_map(';', '<cmd>Telescope lsp_document_symbols<CR>', 'Document symbols')
-leader_map('R', '<cmd>Telescope lsp_dynamic_workspace_symbols<CR>', 'Workspace symbols')
+vim.keymap.set('n', '<leader>p', '<cmd>Telescope find_files<CR>', { desc = 'Find files' })
+vim.keymap.set('n', '<leader>ef', '<cmd>Telescope live_grep<CR>', { desc = 'Grep project text' })
+vim.keymap.set('n', '<leader>eo', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
+vim.keymap.set('n', '<leader>;', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
+vim.keymap.set('n', '<leader>R', '<cmd>Telescope lsp_dynamic_workspace_symbols<CR>', { desc = 'Workspace symbols' })

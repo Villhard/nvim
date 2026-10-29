@@ -12,8 +12,7 @@ neotest.setup {
   },
 }
 
-local leader_map = require('custom.leader').leader_map
-leader_map('xx', neotest.run.run, 'Test: run nearest')
-leader_map('xf', function() neotest.run.run(vim.fn.expand '%') end, 'Test: run file')
-leader_map('xs', neotest.summary.toggle, 'Test: toggle summary')
-leader_map('xo', function() neotest.output.open { enter = true } end, 'Test: show output')
+vim.keymap.set('n', '<leader>xx', neotest.run.run, { desc = 'Test: run nearest' })
+vim.keymap.set('n', '<leader>xf', function() neotest.run.run(vim.fn.expand '%') end, { desc = 'Test: run file' })
+vim.keymap.set('n', '<leader>xs', neotest.summary.toggle, { desc = 'Test: toggle summary' })
+vim.keymap.set('n', '<leader>xo', function() neotest.output.open { enter = true } end, { desc = 'Test: show output' })

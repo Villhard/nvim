@@ -5,4 +5,4 @@ vim.pack.add {
 
 require('neo-tree').setup {}
 
-require('custom.leader').leader_map('ee', '<cmd>Neotree toggle<CR>', 'Toggle file tree')
+vim.keymap.set('n', '<leader>ee', '<cmd>Neotree toggle<CR>', { desc = 'Toggle file tree' })
