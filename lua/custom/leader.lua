@@ -19,10 +19,11 @@ local ru_keys = {
   i = 'ш',
   u = 'г',
   x = 'ч',
+  a = 'ф',
 }
 
 ---@param keys string keys after <leader>
----@param rhs string
+---@param rhs string|function
 ---@param desc string
 function M.leader_map(keys, rhs, desc)
   vim.keymap.set('n', '<leader>' .. keys, rhs, { desc = desc })
