@@ -1,0 +1,13 @@
+tags
+test.sh
+.luarc.json
+nvim
+
+spell/
+
+# Personal dotfiles decision: keep the Neovim package lockfile local.
+# It records generated plugin resolution state that may vary with local update cadence;
+# init.lua remains the tracked source of truth for this repo.
+nvim-pack-lock.json
+
+.DS_Store
