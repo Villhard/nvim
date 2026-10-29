@@ -23,6 +23,7 @@ The terminal lives outside Neovim, in a separate agterm split or session; lazygi
 - No mapping makes another one wait for `timeoutlen`: the built-in `gr*` and `gO` mappings are removed, and kickstart keys duplicating the scheme (`<leader>sf`, `<leader>sg`, `gW`) are not mapped.
 - Russian layout: `langmap` covers single keys. Every `<leader>` and `g` mapping set through `vim.keymap.set` from a file inside `stdpath('config')` gets a ЙЦУКЕН twin from the wrapper in `lua/custom/ru_keys.lua`, installed right after `mapleader` and before the first mapping. Plugin mappings and `]`/`[` keys get no twin.
 - Completion accepts like the IDE: blink.cmp uses the `enter` preset, `<CR>` inserts the selected item before the rest of the word, `<Tab>` replaces the rest of the word.
+- Brackets and quotes pair like the IDE Smart Keys, in Insert mode only: nvim-autopairs with `check_ts = true` and its default rules, no custom per-language rules. An opening bracket or quote inserts the pair, Backspace deletes both characters only in an empty pair, a closing character typed before the same one steps over it, Enter between a pair puts the closing bracket on its own line. Quotes are not paired after a letter or where treesitter marks a string. With the blink.cmp menu open `<CR>` accepts the item; with it closed blink's `fallback` reaches the autopairs `<CR>`. Normal mode is untouched, and wrapping a selection stays with `sa` from mini.surround.
 - Each file in `lua/custom/plugins/` is self-contained: it adds every plugin it requires with `vim.pack.add`, even one another file also adds (`nvim-nio`), and does not rely on another custom file having run.
 
 ## Known limitations
@@ -40,3 +41,4 @@ The terminal lives outside Neovim, in a separate agterm split or session; lazygi
 - neotest-golang over neotest-go: the latter is abandoned.
 - kulala.nvim was dropped: from v6.33.1 it depends on the closed `kulala-core` binary with a license token (plugin README). `hurl` is the open replacement and runs outside Neovim under the terminal rule.
 - ruff runs without hover so hover comes from basedpyright alone.
+- nvim-autopairs over mini.pairs: treesitter-aware rules and per-language quote handling.
