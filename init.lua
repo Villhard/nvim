@@ -716,16 +716,29 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    -- clangd = {},
-    -- gopls = {},
-    -- pyright = {},
-    -- tsc = {},
-    --
-    -- Some languages (like rust) have entire language plugins that can be useful:
-    --    https://github.com/mrcjkb/rustaceanvim
-    --
-    -- But for many setups, the LSP (`rust_analyzer`) will work just fine
-    -- rust_analyzer = {},
+    basedpyright = {},
+    ruff = {
+      on_attach = function(client)
+        client.server_capabilities.hoverProvider = false -- hover comes from basedpyright
+      end,
+    },
+    gopls = {},
+    ts_ls = {},
+    html = {},
+    cssls = {},
+    jsonls = {},
+    yamlls = {
+      settings = {
+        yaml = {
+          schemas = {
+            ['https://json.schemastore.org/github-workflow.json'] = '.github/workflows/*.{yml,yaml}',
+          },
+        },
+      },
+    },
+    dockerls = {},
+    sqls = {},
+    buf_ls = {},
 
     stylua = {}, -- Used to format Lua code
 
