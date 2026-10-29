@@ -1,5 +1,8 @@
 vim.o.swapfile = false
 
+-- Long lines run past the window edge instead of wrapping
+vim.o.wrap = false
+
 -- Folds come from treesitter; open everything by default
 vim.o.foldmethod = 'expr'
 vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
