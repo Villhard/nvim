@@ -413,6 +413,7 @@ do
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
       { '<leader>d', group = '[D]ebug' },
+      { '<leader>x', group = 'Tests' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
     },
@@ -725,6 +726,16 @@ do
     },
     gopls = {},
     ts_ls = {},
+    eslint = {},
+    taplo = {
+      settings = {
+        evenBetterToml = {
+          schema = {
+            associations = { ['pyproject\\.toml$'] = 'https://json.schemastore.org/pyproject.json' },
+          },
+        },
+      },
+    },
     html = {},
     cssls = {},
     jsonls = {},
@@ -952,7 +963,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'python', 'go' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
