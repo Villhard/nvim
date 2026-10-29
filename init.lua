@@ -887,6 +887,19 @@ do
 
   -- [[ Autocomplete Engine ]]
   vim.pack.add { { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' } }
+
+  -- Accepts the selected item like the IDE: 'prefix' inserts it before the rest of the word,
+  -- 'full' replaces the word. blink reads keyword.range when the item is applied (after resolve),
+  -- so the value is set before every accept and restored once the item is in.
+  local function accept_with_range(range)
+    return function(cmp)
+      if not cmp.is_visible() then return end
+      local keyword = require('blink.cmp.config').completion.keyword
+      keyword.range = range
+      return cmp.accept { callback = function() keyword.range = 'prefix' end }
+    end
+  end
+
   require('blink.cmp').setup {
     keymap = {
       -- 'default' (recommended) for mappings similar to built-in completions
@@ -910,7 +923,10 @@ do
       -- <c-k>: Toggle signature help
       --
       -- See `:help blink-cmp-config-keymap` for defining your own keymap
-      preset = 'default',
+      preset = 'enter',
+      -- IDE-like accept: <CR> inserts, <Tab> replaces the rest of the word.
+      ['<CR>'] = { accept_with_range 'prefix', 'fallback' },
+      ['<Tab>'] = { accept_with_range 'full', 'snippet_forward', 'fallback' },
 
       -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
       --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps

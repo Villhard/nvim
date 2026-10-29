@@ -20,6 +20,7 @@ The terminal lives outside Neovim, in a separate agterm split or session; lazygi
 - A key is at most two keys long (a modifier with a key, or a chord of pairs); `<leader>` is not counted.
 - No mapping makes another one wait for `timeoutlen`: the built-in `gr*` and `gO` mappings are removed, and kickstart keys duplicating the scheme (`<leader>sf`, `<leader>sg`, `gW`) are not mapped.
 - Russian layout: `langmap` covers single keys. Every `<leader>` and `g` mapping set through `vim.keymap.set` from a file inside `stdpath('config')` gets a ЙЦУКЕН twin from the wrapper in `lua/custom/ru_keys.lua`, installed right after `mapleader` and before the first mapping. Plugin mappings and `]`/`[` keys get no twin.
+- Completion accepts like the IDE: blink.cmp uses the `enter` preset, `<CR>` inserts the selected item before the rest of the word, `<Tab>` replaces the rest of the word.
 - Each file in `lua/custom/plugins/` is self-contained: it adds every plugin it requires with `vim.pack.add`, even one another file also adds (`nvim-nio`), and does not rely on another custom file having run.
 
 ## Known limitations
@@ -27,6 +28,7 @@ The terminal lives outside Neovim, in a separate agterm split or session; lazygi
 - eslint reports nothing in a project without an `eslint.config.*` and the `eslint` package.
 - taplo's default schema catalog fails to load, so only `pyproject.toml` gets a schema (set explicitly); taplo works only under a `.git` or `taplo.toml` root.
 - Dockerfile and SQL have no formatter; sqls is used for suggestions only.
+- The `<Tab>` replace-accept switches blink's internal config `completion.keyword.range` to `full` for one accept and back to `prefix`; blink reads it in `text_edits.get_from_item` when the item is applied. It is not a public API, so a blink update can break it.
 
 ## Rationale
 
