@@ -1,50 +1,81 @@
-# Neovim config
+# Конфигурация Neovim
 
-## Goal
+## Назначение
 
-Neovim is the daily editor for Python, Go, JS/TS, HTML, CSS, Dockerfile, CI YAML, SQL and protobuf, debugging included. PyCharm and GoLand stay for heavy refactorings and database work. Other languages and formats are out of scope for now.
+Повседневный редактор для Python, Go, JS/TS, HTML, CSS, Dockerfile, CI YAML, SQL и protobuf, включая отладку. PyCharm и GoLand остаются для сложных рефакторингов и баз данных; другие языки и форматы пока вне рамок конфигурации.
 
-The terminal lives outside Neovim, in a separate agterm split or session; lazygit in a floating window is the only exception. HTTP requests (`.http`) go through the `hurl` CLI outside Neovim.
+Терминал работает вне Neovim, в отдельной панели или сессии agterm. Исключение - lazygit в плавающем окне. HTTP-запросы (`.http`) выполняются внешним CLI `hurl`.
 
-## Architecture
+## Архитектура
 
-- Base: kickstart.nvim in `init.lua`, plugins through the built-in `vim.pack` with `nvim-pack-lock.json`, no lazy-loading.
-- Own modules live in `lua/custom/plugins/`, loaded by `custom.plugins` in an unspecified order.
-- Language servers, formatters and debug adapters come from mason (`mason-tool-installer`), not from a system install.
-- Format on save through conform runs only for filetypes listed in `formatters_by_ft`; any other filetype is not formatted on save, so an LSP fallback never kicks in for it.
-- The `mono` colorscheme in `colors/mono.lua`: `~/.config/mono-theme/mono.py` generates only the palette block between `-- mono:begin` and `-- mono:end`; the highlight groups below it are written by hand. Its background follows the macOS appearance. The theme rules and their reasons are owned by the note `~/Documents/notes/mono-theme.md`, section Neovim.
-- Code colors come from treesitter alone: the colorscheme empties every `@lsp.*` group except `@lsp.mod.deprecated`, because semantic tokens outrank treesitter and their default links break the theme rules.
-- State colors of diagnostics (`Diagnostic*`), git (`Added`, `Changed`, `Removed`, which gitsigns links to) and neotest come from the palette state colors, so they follow the light or dark background instead of the built-in fixed colors.
-- guess-indent lives in `lua/custom/plugins/editor.lua` and detects the indent on `FileType`, after the ftplugins and the default widths, instead of its own `BufReadPost` autocmd, which fires before `FileType` and whose result the ftplugins would overwrite.
+- Основа - kickstart.nvim в `init.lua`; плагины - встроенный `vim.pack` с `nvim-pack-lock.json`, без lazy-loading.
+- Модули `lua/custom/plugins/` загружаются через `custom.plugins` в неопределенном порядке. Каждый сам добавляет все зависимости через `vim.pack.add`, включая общие (`nvim-nio`), и не зависит от выполнения соседних модулей.
+- Language servers, форматтеры и debug adapters устанавливаются через mason (`mason-tool-installer`), а не системными средствами.
+- В [colors/mono.lua](colors/mono.lua) генератор `~/.config/mono-theme/mono.py` меняет только палитру между `-- mono:begin` и `-- mono:end`; подсветка ниже задается вручную. Источник правил темы - `~/Documents/notes/mono-theme.md`, раздел Neovim.
 
-## Contracts
+## Контракты
 
-- Keys follow one scheme with PyCharm/GoLand (IdeaVim, `~/.ideavimrc`) and VS Code: `<leader>e*` mirrors the IDE cmd+e chords, LSP navigation uses the IDE keys `gd gD gr gi gh`, rename and code action are `<leader>r` and `<leader>a`, debugging is `<leader>d*`. Keys that only open an IDE panel stay cmd+e chords in the IDE and get no `<leader>` key there.
-- A key is at most two keys long (a modifier with a key, or a chord of pairs); `<leader>` is not counted.
-- No mapping makes another one wait for `timeoutlen`: the built-in `gr*` and `gO` mappings are removed, and kickstart keys duplicating the scheme (`<leader>sf`, `<leader>sg`, `gW`) are not mapped.
-- Russian layout: `langmap` covers single keys. Every `<leader>` and `g` mapping set through `vim.keymap.set` from a file inside `stdpath('config')` gets a ЙЦУКЕН twin from the wrapper in `lua/custom/ru_keys.lua`, installed right after `mapleader` and before the first mapping. Plugin mappings and `]`/`[` keys get no twin.
-- Completion accepts like the IDE: blink.cmp uses the `enter` preset, `<CR>` inserts the selected item before the rest of the word, `<Tab>` replaces the rest of the word.
-- Brackets and quotes pair like the IDE Smart Keys, in Insert mode only: nvim-autopairs with `check_ts = true` and its default rules, no custom per-language rules. An opening bracket or quote inserts the pair, Backspace deletes both characters only in an empty pair, a closing character typed before the same one steps over it, Enter between a pair puts the closing bracket on its own line. Quotes are not paired after a letter or where treesitter marks a string. With the blink.cmp menu open `<CR>` accepts the item; with it closed blink's `fallback` reaches the autopairs `<CR>`. Normal mode is untouched, and wrapping a selection stays with `sa` from mini.surround.
-- A new line indents like PyCharm/GoLand. The default width is 4 spaces, 2 for Lua, JS, TS, JSON, HTML and CSS (as their formatters do), and a tab shows as 4 columns. The width guess-indent detects in the file wins over the ftplugins and these defaults, and `.editorconfig` wins over everything. In a tab-indented file one level is one tab (`shiftwidth = 0`).
-- Python takes its indent from the built-in `python#GetIndent`, not treesitter: an indent removed by hand on an empty line stays removed, the line after `return`, `raise`, `pass`, `break` or `continue` leaves the block, and inside brackets the indent is one level with the closing bracket at the level of the opening line (`g:python_indent`), as ruff format does.
-- Each file in `lua/custom/plugins/` is self-contained: it adds every plugin it requires with `vim.pack.add`, even one another file also adds (`nvim-nio`), and does not rely on another custom file having run.
+### Клавиши и раскладки
 
-## Known limitations
+- Сочетания `<leader>e*` повторяют схему IDE с cmd+e; LSP-навигация Neovim - `gd gy gr gi gh`, переименование - `<leader>r`, code action - `<leader>a`, отладка - `<leader>d*`. Сочетания открытия панелей в IDE остаются с cmd+e, без дублей с `<leader>`.
+- Пользовательские shortcuts вводятся без Shift и содержат не более двух клавиш после `<leader>`. Встроенные команды Vim и стандартные shortcuts плагинов, включая `<`/`>` в Neo-tree и Shift+Tab в completion, сохраняются. Mappings не должны заставлять друг друга ждать `timeoutlen`: встроенные `gr*` и `gO` удалены, дубли kickstart `<leader>sf`, `<leader>sg`, `gW` не назначены.
+- `langmap` покрывает одиночные клавиши русской раскладки. Wrapper `lua/custom/ru_keys.lua`, установленный после `mapleader` и до первого mapping, добавляет ЙЦУКЕН-дубли для `<leader>` и `g` mappings, заданных через `vim.keymap.set` из `stdpath('config')`, включая buffer-local LSP и gitsigns. Mappings плагинов и `]`/`[` дублей не получают.
+- Option+Backspace (`<M-BS>`) в Insert удаляет предыдущее слово по стандартной семантике `<C-w>` и сохраняет Insert.
+- Git (buffer-local): `<leader>ha` - stage всего буфера, `<leader>hx` - reset всего буфера, `<leader>hl` - diff с предыдущим коммитом, `<leader>hf` - hunks всего репозитория в quickfix list.
+- Diagnostics: без inline-текста и virtual lines; значки и подчеркивания WARN и выше сохраняются. `[d`/`]d` переходят к сообщениям и открывают float без перехвата фокуса, `<leader>q` открывает diagnostic location list.
 
-- eslint reports nothing in a project without an `eslint.config.*` and the `eslint` package.
-- taplo's default schema catalog fails to load, so only `pyproject.toml` gets a schema (set explicitly); taplo works only under a `.git` or `taplo.toml` root.
-- Dockerfile and SQL have no formatter; sqls is used for suggestions only.
-- gitsigns derives its staged colors (`GitSignsStaged*`, `GitSignsDiffStaged`) once and does not recompute already defined groups on a later `ColorScheme`; the colorscheme empties them on load so gitsigns derives them again from the current theme.
-- The `<Tab>` replace-accept switches blink's internal config `completion.keyword.range` to `full` for one accept and back to `prefix`; blink reads it in `text_edits.get_from_item` when the item is applied. It is not a public API, so a blink update can break it.
-- After an unclosed `{` in Go or `<div>` in HTML the next line starts at column 0, because treesitter sees an unfinished tree; autopairs usually inserts the closing character, so it rarely shows.
-- In YAML, Enter after `key:` starts the next line at column 0 (treesitter indent for YAML); not fixed for now.
+### Completion, AI и snippets
 
-## Rationale
+- blink.cmp использует preset `enter`: `<CR>` вставляет выбранный item перед остатком слова, `<Tab>` заменяет остаток слова.
+- В Insert Tab сначала обслуживает видимое меню blink. Даже без выбранного item меню блокирует прием AI, но не snippet/fallback. При закрытом меню порядок: готовая подсказка CursorTab, LuaSnip вперед, native fallback. Ожидающий AI не перехватывает Tab и не ставит прием будущего результата в очередь. Shift-Tab - LuaSnip назад/fallback, без partial accept AI.
+- В Normal нет AI mapping Tab: сохраняется native jumplist. Esc отклоняет подсказки.
+- CursorTab работает только в Insert через native UI, не как источник blink: сохраняются replacements, deletions, переходы курсора и штатные приглушенные overlays.
+- Privacy mode включен, отправка данных для обучения отключена. Стандартные исключения upstream покрывают `.env`, файлы ключей, gitignored-файлы и служебные буферы. Контекст может включать недавние файлы и историю правок: исключения не гарантируют отсутствие секретов во всем межфайловом контексте.
 
-- `vim.pack` over lazy.nvim: kickstart already uses it and it needs no external bootstrap; switching later would touch only the plugin-loading layer.
-- One `vim.keymap.set` wrapper for Russian twins instead of a helper per call: it also covers buffer-local LSP and gitsigns mappings without touching each call.
-- neotest-golang over neotest-go: the latter is abandoned.
-- kulala.nvim was dropped: from v6.33.1 it depends on the closed `kulala-core` binary with a license token (plugin README). `hurl` is the open replacement and runs outside Neovim under the terminal rule.
-- ruff runs without hover so hover comes from basedpyright alone.
-- nvim-autopairs over mini.pairs: treesitter-aware rules and per-language quote handling.
-- Built-in Python indent over treesitter: treesitter indent recomputes the indent from the tree and ignores the indent of an empty line, so an indent removed by hand after the last field of a dataclass came back on every Enter. `python#GetIndent` keeps the current indent of an ordinary line, as PyCharm does: its `PyBlock.getChildAttributes` (JetBrains/intellij-community, `python/python-syntax-core`, formatter `PyBlock.java`) leaves a block only when its last statement is `return`, `raise`, `pass` or `...` (`dedentAfterLastStatement`), and empty lines do not take part in the calculation.
+### Скобки, отступы и форматирование
+
+- nvim-autopairs работает только в Insert с `check_ts = true` и стандартными правилами, без собственных правил по языкам. Открывающий символ вставляет пару; Backspace удаляет пустую пару; закрывающий символ перед таким же переводит курсор через него; Enter разделяет пару по строкам. Кавычки не образуют пары после буквы и внутри отмеченной treesitter строки. При открытом меню blink `<CR>` принимает item, иначе через fallback доходит до autopairs. Normal не меняется; оборачивание выделения - `sa` из mini.surround.
+- Отступы как в PyCharm/GoLand: 4 пробела, для Lua, JS, TS, JSON, HTML и CSS - 2; tab отображается шириной 4 колонки. Приоритет: `.editorconfig`, затем определенная guess-indent ширина, затем ftplugins и defaults. В файле с табуляцией уровень равен одному tab (`shiftwidth = 0`).
+- guess-indent в `lua/custom/plugins/editor.lua` запускается на `FileType` после ftplugins, не на `BufReadPost`, результат которого они перезаписали бы.
+- Python использует `python#GetIndent`, не treesitter: убранный вручную отступ пустой строки не возвращается; после `return`, `raise`, `pass`, `break`, `continue` строка выходит из блока; внутри скобок - один уровень с закрывающей скобкой на уровне открывающей строки (`g:python_indent`), как в ruff format.
+- conform форматирует при сохранении только filetypes из `formatters_by_ft`. Для остальных не запускается и LSP fallback. ruff не предоставляет hover, чтобы не конкурировать с basedpyright.
+
+### Тема и UI
+
+- Фон `mono` следует оформлению macOS. Цвета кода задает treesitter: группы `@lsp.*`, кроме `@lsp.mod.deprecated`, очищаются, чтобы semantic tokens не перекрывали тему.
+- Диагностика (`Diagnostic*`), git (`Added`, `Changed`, `Removed`, используемые gitsigns) и neotest используют цвета состояний текущей палитры, не фиксированные цвета. Значки файлов в обеих темах используют обычный цвет текста. Devicons API предоставляет `mini.icons`, без отдельного nvim-web-devicons.
+- Neo-tree: `subtle` для панели и неактивных вкладок, `elevated` для выбранной строки и активной вкладки, `muted` для второстепенных подписей.
+- CursorTab: `muted` для ghost text и символов перехода; `remove`/`add`/`change` для фона удаления/добавления/изменения; `fg` на `elevated` для подписей перехода.
+- Роли восстанавливаются ручными highlights при каждом `:colorscheme mono` в обеих темах. `GitSignsStaged*` и `GitSignsDiffStaged` предварительно очищаются: gitsigns иначе не пересчитает уже заданные цвета staged-состояний.
+
+### Файлы и поиск
+
+- [Neo-tree](lua/custom/plugins/neo-tree.lua): `<leader>ee` (дубль `<leader>уу`) переключает панель и показывает текущий файл. Панель следует за буфером, сохраняя раскрытые каталоги; показ файла вне корня не меняет cwd. Winbar выбирает Files / Buffers / Git; `<`/`>` переключают источники, `H` показывает отфильтрованное, `?` открывает справку, `P` переключает preview.
+- Dotfiles и обычные gitignored-файлы видимы. Перечисленные зависимости/кэши, `docs/nxs/briefs/archive` и `docs/nxs/plans/completed` фильтруются с возможностью показа, не скрываются навсегда.
+- [Telescope](lua/custom/plugins/telescope.lua): имя файла первым, сортировка по возрастанию, ввод сверху. Flex layout вертикален только при ширине менее 120 колонок и высоте не менее 40 строк; иначе горизонтален, при нехватке места может скрыть preview. Поиск в текущем буфере и `vim.ui.select` используют компактные dropdowns.
+- `<leader>bp` открывает buffer picker, `<leader>es` - workspace symbols. `[b`/`]b` циклически переключают listed buffers в стандартном порядке, включая безымянные, без unlisted-панелей. `[b`/`]b` и `[d`/`]d` вводятся последовательно, без Shift.
+- `<leader>bd` закрывает буфер через `mini.bufremove`, сохраняя окна и splits, даже если буфер открыт в нескольких окнах. Замена: listed alternate buffer, предыдущий listed buffer, затем новый безымянный listed buffer. При несохраненных изменениях требуется подтверждение; отмена сохраняет текст и раскладку.
+- Поиск файлов и текста включает скрытые и gitignored-файлы, кроме явно исключенного шума; отдельного исключения для `.claude/projects` нет.
+
+## Зависимости и эксплуатация
+
+- Иконки требуют Nerd Font, выбранного в терминале.
+- Telescope требует `fd` и `rg` в `PATH` процесса Neovim. При запуске GUI он может отличаться от интерактивной оболочки; конфигурация не устанавливает эти команды и не меняет настройки терминала.
+- AI использует существующий Sweep server: `http://127.0.0.1:18081/v1/completions`, модель `sweep-next-edit`, до 256 выходных токенов. Сервер управляется вне Neovim; при его недоступности обычный completion и snippets продолжают работать.
+- Go-daemon CursorTab собирается hook `PackChanged` при установке/обновлении; Go должен быть в `PATH` Neovim. После пересборки работающего daemon - `:CursortabRestart`, проверка RPC-соединения - `:CursortabStatus`.
+
+## Известные ограничения
+
+- eslint требует `eslint.config.*` и пакет `eslint` в проекте, иначе ничего не сообщает.
+- Стандартный каталог схем taplo не загружается: схема явно задана только для `pyproject.toml`. Корень taplo требует `.git` или `taplo.toml`.
+- Для Dockerfile и SQL нет форматтера; sqls предоставляет только подсказки.
+- Tab с заменой слова использует внутренний API blink: `completion.keyword.range` временно меняется на `full`, затем возвращается к `prefix`; значение читается в `text_edits.get_from_item` при применении item. Обновление blink может сломать этот контракт.
+- Treesitter indent начинает строку с колонки 0 после незакрытой `{` в Go или `<div>` в HTML; autopairs обычно предотвращает этот случай. В YAML то же происходит после `key:`; пока не исправлено.
+
+## Неочевидные решения
+
+- `vim.pack` вместо lazy.nvim: уже используется kickstart и не требует внешнего bootstrap; возможная замена затронет только загрузку плагинов.
+- neotest-golang вместо заброшенного neotest-go.
+- `hurl` вместо kulala.nvim: с v6.33.1 последний требует закрытый `kulala-core` с лицензионным токеном (README плагина).
+- nvim-autopairs вместо mini.pairs: учет treesitter и обработка кавычек по языкам.
+- Встроенные отступы Python выбраны потому, что treesitter игнорирует отступ пустой строки и возвращает вручную убранный отступ после поля dataclass. Поведение PyCharm задает `PyBlock.getChildAttributes` (JetBrains/intellij-community, `python/python-syntax-core`, `PyBlock.java`): `dedentAfterLastStatement` учитывает `return`, `raise`, `pass`, `...`, но не пустые строки.
