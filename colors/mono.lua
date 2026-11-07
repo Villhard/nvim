@@ -386,6 +386,59 @@ hi("CursorTabJumpText", { guifg = palette.fg, guibg = palette.elevated })
 hi("TelescopeMatching", { guifg = palette.fg, gui = "bold,underline" })
 
 -- =============================================================================
+-- NEO-TREE
+-- =============================================================================
+hi("NeoTreeNormal", { guifg = palette.fg, guibg = palette.subtle })
+hi("NeoTreeNormalNC", { guifg = palette.fg, guibg = palette.subtle })
+hi("NeoTreeSignColumn", { guifg = palette.fg, guibg = palette.subtle })
+hi("NeoTreeEndOfBuffer", { guifg = palette.subtle, guibg = palette.subtle })
+hi("NeoTreeCursorLine", { guibg = palette.elevated })
+hi("NeoTreeFileName", { guifg = palette.fg })
+hi("NeoTreeFileIcon", { guifg = palette.fg })
+hi("NeoTreeDirectoryName", { guifg = palette.fg })
+hi("NeoTreeDirectoryIcon", { guifg = palette.fg })
+hi("NeoTreeSymbolicLinkTarget", { guifg = palette.fg })
+hi("NeoTreeRootName", { guifg = palette.fg, gui = "bold" })
+hi("NeoTreeIndentMarker", { guifg = palette.noise })
+hi("NeoTreeExpander", { guifg = palette.muted })
+hi("NeoTreeDimText", { guifg = palette.muted })
+hi("NeoTreeMessage", { guifg = palette.muted })
+hi("NeoTreeDotfile", { guifg = palette.muted })
+hi("NeoTreeHiddenByName", { guifg = palette.muted })
+hi("NeoTreeIgnored", { guifg = palette.muted })
+hi("NeoTreeGitIgnored", { guifg = palette.muted })
+hi("NeoTreeGitUntracked", { guifg = palette.muted })
+hi("NeoTreeWindowsHidden", { guifg = palette.muted })
+hi("NeoTreeFadeText1", { guifg = palette.muted })
+hi("NeoTreeFadeText2", { guifg = palette.muted })
+hi("NeoTreeModified", { guifg = palette.warning })
+hi("NeoTreeGitConflict", { guifg = palette.warning })
+hi("NeoTreeGitUnstaged", { guifg = palette.warning })
+hi("NeoTreeGitAdded", { guifg = palette.add_fg })
+hi("NeoTreeGitStaged", { guifg = palette.add_fg })
+hi("NeoTreeGitDeleted", { guifg = palette.remove_fg })
+hi("NeoTreeGitModified", { guifg = palette.change_fg })
+hi("NeoTreeGitRenamed", { guifg = palette.change_fg })
+hi("NeoTreeTabActive", { guifg = palette.fg, guibg = palette.elevated, gui = "bold" })
+hi("NeoTreeTabInactive", { guifg = palette.muted, guibg = palette.subtle })
+hi("NeoTreeTabSeparatorActive", { guifg = palette.muted, guibg = palette.elevated })
+hi("NeoTreeTabSeparatorInactive", { guifg = palette.muted, guibg = palette.subtle })
+hi("NeoTreeFloatBorder", { guifg = palette.muted, guibg = palette.elevated })
+
+-- =============================================================================
+-- MINI ICONS
+-- =============================================================================
+link("MiniIconsAzure", "Normal")
+link("MiniIconsBlue", "Normal")
+link("MiniIconsCyan", "Normal")
+link("MiniIconsGreen", "Normal")
+link("MiniIconsGrey", "Normal")
+link("MiniIconsOrange", "Normal")
+link("MiniIconsPurple", "Normal")
+link("MiniIconsRed", "Normal")
+link("MiniIconsYellow", "Normal")
+
+-- =============================================================================
 -- NEOTEST
 -- =============================================================================
 -- neotest sets its own fixed colors only for groups the theme leaves undefined.

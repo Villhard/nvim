@@ -5,7 +5,6 @@
 local search_ignore_patterns = {
   '%.DS_Store$',
   '%.git/',
-  '%.claude/projects/',
   'docs/nxs/briefs/archive/',
   'docs/nxs/plans/completed/',
   '%.mypy_cache/',
@@ -28,8 +27,6 @@ local find_files_command = {
   '.DS_Store',
   '--exclude',
   '.git',
-  '--exclude',
-  '.claude/projects',
   '--exclude',
   'docs/nxs/briefs/archive',
   '--exclude',
@@ -60,8 +57,6 @@ local rg_search_args = {
   '--glob',
   '!**/.git/**',
   '--glob',
-  '!**/.claude/projects/**',
-  '--glob',
   '!**/docs/nxs/briefs/archive/**',
   '--glob',
   '!**/docs/nxs/plans/completed/**',
@@ -86,6 +81,17 @@ local rg_search_args = {
 require('telescope').setup {
   defaults = {
     file_ignore_patterns = search_ignore_patterns,
+    layout_strategy = 'flex',
+    sorting_strategy = 'ascending',
+    path_display = { 'filename_first' },
+    layout_config = {
+      width = 0.9,
+      height = 0.85,
+      prompt_position = 'top',
+      horizontal = { preview_width = 0.55 },
+      vertical = { preview_height = 0.45 },
+      flex = { flip_columns = 120, flip_lines = 40 },
+    },
   },
   pickers = {
     find_files = { find_command = find_files_command },
@@ -95,8 +101,8 @@ require('telescope').setup {
 }
 
 vim.keymap.set('n', '<leader>p', '<cmd>Telescope find_files<CR>', { desc = 'Find files' })
-vim.keymap.set('n', '<leader>P', '<cmd>Telescope buffers<CR>', { desc = 'Find open buffers' })
+vim.keymap.set('n', '<leader>bp', '<cmd>Telescope buffers<CR>', { desc = 'Find open buffers' })
 vim.keymap.set('n', '<leader>ef', '<cmd>Telescope live_grep<CR>', { desc = 'Grep project text' })
 vim.keymap.set('n', '<leader>eo', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
 vim.keymap.set('n', '<leader>;', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
-vim.keymap.set('n', '<leader>R', '<cmd>Telescope lsp_dynamic_workspace_symbols<CR>', { desc = 'Workspace symbols' })
+vim.keymap.set('n', '<leader>es', '<cmd>Telescope lsp_dynamic_workspace_symbols<CR>', { desc = 'Workspace symbols' })
