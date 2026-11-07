@@ -370,6 +370,16 @@ link("Exception", "Statement")
 link("Debug", "Special")
 
 -- =============================================================================
+-- CURSORTAB
+-- =============================================================================
+hi("CursorTabCompletion", { guifg = palette.muted })
+hi("CursorTabDeletion", { guibg = palette.remove })
+hi("CursorTabAddition", { guibg = palette.add })
+hi("CursorTabModification", { guibg = palette.change })
+hi("CursorTabJumpSymbol", { guifg = palette.muted })
+hi("CursorTabJumpText", { guifg = palette.fg, guibg = palette.elevated })
+
+-- =============================================================================
 -- TELESCOPE
 -- =============================================================================
 -- Matched characters in results; the default link to Special is plain text here.

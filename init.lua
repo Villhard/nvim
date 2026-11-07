@@ -313,6 +313,15 @@ do
         return
       end
 
+      if name == 'cursortab.nvim' then
+        if vim.fn.executable 'go' == 1 then
+          run_build(name, { 'go', 'build' }, vim.fs.joinpath(ev.data.path, 'server'))
+        else
+          vim.notify('Build failed for cursortab.nvim: go is not in PATH', vim.log.levels.ERROR)
+        end
+        return
+      end
+
       if name == 'nvim-treesitter' then
         if not ev.data.active then vim.cmd.packadd 'nvim-treesitter' end
         vim.cmd 'TSUpdate'
@@ -879,6 +888,23 @@ do
   -- vim.pack.add { gh 'rafamadriz/friendly-snippets' }
   -- require('luasnip.loaders.from_vscode').lazy_load()
 
+  -- [[ Local Next-Edit Predictions ]]
+  vim.pack.add { gh 'cursortab/cursortab.nvim' }
+  require('cursortab').setup {
+    provider = {
+      type = 'sweep',
+      url = 'http://127.0.0.1:18081',
+      completion_path = '/v1/completions',
+      model = 'sweep-next-edit',
+      max_tokens = 256,
+      privacy_mode = true,
+    },
+    contribute_data = false,
+    keymaps = { accept = false, partial_accept = false },
+    blink = { enabled = false },
+    behavior = { enabled_modes = { 'insert' } },
+  }
+
   -- [[ Autocomplete Engine ]]
   vim.pack.add { { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' } }
 
@@ -890,7 +916,9 @@ do
       if not cmp.is_visible() then return end
       local keyword = require('blink.cmp.config').completion.keyword
       keyword.range = range
-      return cmp.accept { callback = function() keyword.range = 'prefix' end }
+      local accepted = cmp.accept { callback = function() keyword.range = 'prefix' end }
+      if not accepted then keyword.range = 'prefix' end
+      return accepted
     end
   end
 
@@ -920,7 +948,18 @@ do
       preset = 'enter',
       -- IDE-like accept: <CR> inserts, <Tab> replaces the rest of the word.
       ['<CR>'] = { accept_with_range 'prefix', 'fallback' },
-      ['<Tab>'] = { accept_with_range 'full', 'snippet_forward', 'fallback' },
+      ['<Tab>'] = {
+        function(cmp)
+          if not cmp.is_menu_visible() then return end
+          return accept_with_range 'full'(cmp)
+        end,
+        function(cmp)
+          if cmp.is_menu_visible() then return end
+          return require('cursortab').accept()
+        end,
+        'snippet_forward',
+        'fallback',
+      },
 
       -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
       --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
