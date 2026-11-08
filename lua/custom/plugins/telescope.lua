@@ -101,7 +101,7 @@ require('telescope').setup {
 }
 
 vim.keymap.set('n', '<leader>p', '<cmd>Telescope find_files<CR>', { desc = 'Find files' })
-vim.keymap.set('n', '<leader>bp', '<cmd>Telescope buffers<CR>', { desc = 'Find open buffers' })
+vim.keymap.set('n', '<leader>b', '<cmd>Telescope buffers<CR>', { desc = 'Find open buffers' })
 vim.keymap.set('n', '<leader>ef', '<cmd>Telescope live_grep<CR>', { desc = 'Grep project text' })
 vim.keymap.set('n', '<leader>eo', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
 vim.keymap.set('n', '<leader>;', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
