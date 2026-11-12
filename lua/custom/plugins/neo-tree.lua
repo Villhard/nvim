@@ -4,6 +4,20 @@ vim.pack.add {
 }
 
 require('neo-tree').setup {
+  window = {
+    mappings = {
+      ['<space>'] = 'none',
+      ['<leader>ey'] = {
+        function(state)
+          local node = state.tree:get_node()
+          if node and node.path then
+            vim.fn.setreg('+', node.path, 'v')
+          end
+        end,
+        desc = 'Copy absolute path',
+      },
+    },
+  },
   source_selector = {
     winbar = true,
     statusline = false,
