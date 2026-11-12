@@ -1,7 +1,8 @@
 vim.o.swapfile = false
 
--- Long lines run past the window edge instead of wrapping
+-- Long lines do not wrap by default; <leader>tl toggles wrapping in the current window.
 vim.o.wrap = false
+vim.keymap.set('n', '<leader>tl', '<cmd>setlocal wrap!<CR>', { desc = '[T]oggle [L]ine wrap' })
 
 -- Indent width when guess-indent has nothing to detect (a new or flat file):
 -- 4 spaces, 2 for languages whose formatters use 2, a tab shown as 4 columns.
