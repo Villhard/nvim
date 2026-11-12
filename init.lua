@@ -910,20 +910,6 @@ do
   -- [[ Autocomplete Engine ]]
   vim.pack.add { { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' } }
 
-  -- Accepts the selected item like the IDE: 'prefix' inserts it before the rest of the word,
-  -- 'full' replaces the word. blink reads keyword.range when the item is applied (after resolve),
-  -- so the value is set before every accept and restored once the item is in.
-  local function accept_with_range(range)
-    return function(cmp)
-      if not cmp.is_visible() then return end
-      local keyword = require('blink.cmp.config').completion.keyword
-      keyword.range = range
-      local accepted = cmp.accept { callback = function() keyword.range = 'prefix' end }
-      if not accepted then keyword.range = 'prefix' end
-      return accepted
-    end
-  end
-
   require('blink.cmp').setup {
     keymap = {
       -- 'default' (recommended) for mappings similar to built-in completions
@@ -948,16 +934,13 @@ do
       --
       -- See `:help blink-cmp-config-keymap` for defining your own keymap
       preset = 'enter',
-      -- IDE-like accept: <CR> inserts, <Tab> replaces the rest of the word.
-      ['<CR>'] = { accept_with_range 'prefix', 'fallback' },
+      -- Enter accepts ordinary completion; Tab accepts only AI suggestions.
+      ['<CR>'] = { 'accept', 'fallback' },
       ['<Tab>'] = {
         function(cmp)
-          if not cmp.is_menu_visible() then return end
-          return accept_with_range 'full'(cmp)
-        end,
-        function(cmp)
-          if cmp.is_menu_visible() then return end
-          return require('cursortab').accept()
+          local accepted = require('cursortab').accept()
+          if accepted then cmp.hide() end
+          return accepted
         end,
         'snippet_forward',
         'fallback',
