@@ -98,7 +98,7 @@ do
   vim.g.mapleader = ' '
   vim.g.maplocalleader = ' '
 
-  -- Russian-layout twins for every <leader> and g mapping made below; must precede the first mapping.
+  -- Russian-layout twins for every <leader>, g, [ and ] mapping made below; must precede the first mapping.
   require('custom.ru_keys').setup()
 
   -- Set to true if you have a Nerd Font installed and selected in the terminal
@@ -215,6 +215,9 @@ do
     },
   }
 
+  -- Explicit [d/]d bindings mirror Neovim defaults so custom.ru_keys adds ЙЦУКЕН twins without losing count or float.
+  vim.keymap.set('n', '[d', function() vim.diagnostic.jump { count = -vim.v.count1 } end, { desc = 'Jump to the previous diagnostic in the current buffer' })
+  vim.keymap.set('n', ']d', function() vim.diagnostic.jump { count = vim.v.count1 } end, { desc = 'Jump to the next diagnostic in the current buffer' })
   vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 
   -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
@@ -376,7 +379,7 @@ do
         if vim.wo.diff then
           vim.cmd.normal { ']c', bang = true }
         else
-          gitsigns.nav_hunk 'next'
+          gitsigns.nav_hunk('next', { foldopen = vim.wo.foldenable })
         end
       end, { desc = 'Jump to next git [c]hange', buf = bufnr })
 
@@ -384,7 +387,7 @@ do
         if vim.wo.diff then
           vim.cmd.normal { '[c', bang = true }
         else
-          gitsigns.nav_hunk 'prev'
+          gitsigns.nav_hunk('prev', { foldopen = vim.wo.foldenable })
         end
       end, { desc = 'Jump to previous git [c]hange', buf = bufnr })
 
@@ -422,6 +425,7 @@ do
       { '<leader>e', group = '[E]xplore' },
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
+      { '<leader>w', group = '[W]indow' },
       { '<leader>d', group = '[D]ebug' },
       { '<leader>x', group = 'Tests' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
@@ -549,7 +553,6 @@ do
   local builtin = require 'telescope.builtin'
   vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
   vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
-  vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
   vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
   vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
   vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
@@ -613,6 +616,8 @@ end
 -- SECTION 6: LSP
 -- LSP keymaps, server configuration, Mason tools installations
 -- ============================================================
+local project_ruff = vim.fn.expand '~/.local/bin/project-ruff'
+
 do
   -- [[ LSP Configuration ]]
   -- Brief aside: **What is LSP?**
@@ -645,11 +650,30 @@ do
   require('fidget').setup {}
 
   -- Built-in nvim 0.11+ gr* mappings make `gr` wait for timeoutlen; the IDE scheme uses gd/gy/gr/gi/gh instead.
-  -- Built-in gO (document outline) is replaced by <leader>eo / <leader>;.
+  -- Built-in gO (document outline) is replaced by <leader>so.
   for _, key in ipairs { 'grn', 'grr', 'gri', 'grt', 'grx', 'gra', 'gO' } do
     pcall(vim.keymap.del, 'n', key)
   end
   pcall(vim.keymap.del, 'x', 'gra')
+
+  local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = true })
+  local detach_augroup = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true })
+
+  local function has_document_highlight_client(buf, exclude_client_id)
+    for _, c in ipairs(vim.lsp.get_clients { bufnr = buf }) do
+      if c.id ~= exclude_client_id and c:supports_method('textDocument/documentHighlight', buf) then return true end
+    end
+    return false
+  end
+
+  vim.api.nvim_create_autocmd('LspDetach', {
+    group = detach_augroup,
+    callback = function(event)
+      if has_document_highlight_client(event.buf, event.data.client_id) then return end
+      if vim.api.nvim_buf_is_valid(event.buf) then vim.lsp.util.buf_clear_references(event.buf) end
+      vim.api.nvim_clear_autocmds { group = highlight_augroup, buffer = event.buf }
+    end,
+  })
 
   --  This function gets run when an LSP attaches to a particular buffer.
   --    That is to say, every time a new file is opened that is associated with
@@ -685,26 +709,19 @@ do
       -- When you move your cursor, the highlights will be cleared (the second autocommand).
       local client = vim.lsp.get_client_by_id(event.data.client_id)
       if client and client:supports_method('textDocument/documentHighlight', event.buf) then
-        local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
-        vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-          buffer = event.buf,
-          group = highlight_augroup,
-          callback = vim.lsp.buf.document_highlight,
-        })
+        if #vim.api.nvim_get_autocmds { group = highlight_augroup, buffer = event.buf } == 0 then
+          vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
+            buffer = event.buf,
+            group = highlight_augroup,
+            callback = vim.lsp.buf.document_highlight,
+          })
 
-        vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-          buffer = event.buf,
-          group = highlight_augroup,
-          callback = vim.lsp.buf.clear_references,
-        })
-
-        vim.api.nvim_create_autocmd('LspDetach', {
-          group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
-          callback = function(event2)
-            vim.lsp.buf.clear_references()
-            vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
-          end,
-        })
+          vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
+            buffer = event.buf,
+            group = highlight_augroup,
+            callback = function(ev) vim.lsp.util.buf_clear_references(ev.buf) end,
+          })
+        end
       end
 
       -- The following code creates a keymap to toggle inlay hints in your
@@ -712,7 +729,10 @@ do
       --
       -- This may be unwanted, since they displace some of your code
       if client and client:supports_method('textDocument/inlayHint', event.buf) then
-        map('<leader>th', function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf }) end, '[T]oggle Inlay [H]ints')
+        map('<leader>th', function()
+          local filter = { bufnr = event.buf }
+          vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+        end, '[T]oggle Inlay [H]ints')
       end
     end,
   })
@@ -722,10 +742,26 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    basedpyright = {},
+    ty = {},
     ruff = {
+      -- Neovim otherwise starts the server in its own cwd, even when the file belongs to another project.
+      cmd = function(dispatchers, config)
+        return vim.lsp.rpc.start({ project_ruff, 'server' }, dispatchers, config.root_dir and { cwd = config.root_dir } or nil)
+      end,
+      root_dir = function(buf, on_dir)
+        local name = vim.api.nvim_buf_get_name(buf)
+        if name == '' or name:match '^%a[%w+.-]*://' then return end
+        local dir = vim.fs.dirname(name)
+        while dir and vim.fn.isdirectory(dir) == 0 do
+          local parent = vim.fs.dirname(dir)
+          if parent == dir then return end
+          dir = parent
+        end
+        local root = vim.fs.root(dir, { { 'pyproject.toml', 'ruff.toml', '.ruff.toml', '.venv', '.git' } })
+        on_dir(root or dir)
+      end,
       on_attach = function(client)
-        client.server_capabilities.hoverProvider = false -- hover comes from basedpyright
+        client.server_capabilities.hoverProvider = false -- hover comes from ty
       end,
     },
     gopls = {},
@@ -840,7 +876,7 @@ do
   -- Dockerfile and SQL are left out on purpose: sqls may offer LSP formatting, and lsp_format = 'fallback' would use it.
   local formatters_by_ft = {
     lua = { 'stylua' },
-    python = { 'ruff_format' },
+    python = { 'ruff_fix', 'ruff_format' },
     go = { 'goimports' },
     javascript = { 'prettier' },
     javascriptreact = { 'prettier' },
@@ -854,7 +890,11 @@ do
   }
 
   require('conform').setup {
-    notify_on_error = false,
+    notify_on_error = true,
+    formatters = {
+      ruff_fix = { command = project_ruff },
+      ruff_format = { command = project_ruff },
+    },
     format_on_save = function(bufnr)
       if formatters_by_ft[vim.bo[bufnr].filetype] then
         return { timeout_ms = 1000 }
@@ -984,7 +1024,7 @@ end
 
 -- ============================================================
 -- SECTION 9: TREESITTER
--- Parser installation, syntax highlighting, folds, indentation
+-- Parser installation, syntax highlighting, indentation
 -- ============================================================
 do
   -- [[ Configure Treesitter ]]
@@ -1031,11 +1071,6 @@ do
 
     -- Enable syntax highlighting and other treesitter features
     vim.treesitter.start(buf, language)
-
-    -- Enable treesitter based folds
-    -- For more info on folds see `:help folds`
-    -- vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-    -- vim.wo.foldmethod = 'expr'
 
     -- Check if treesitter indentation is available for this language, and if so enable it
     -- in case there is no indent query, the indentexpr will fallback to the vim's built in one

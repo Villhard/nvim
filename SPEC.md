@@ -4,7 +4,7 @@
 
 Повседневный редактор для Python, Go, JS/TS, HTML, CSS, Dockerfile, CI YAML, SQL и protobuf, включая отладку. PyCharm и GoLand остаются для сложных рефакторингов и баз данных; другие языки и форматы пока вне рамок конфигурации.
 
-Терминал работает вне Neovim, в отдельной панели или сессии agterm. Исключение - lazygit в плавающем окне. HTTP-запросы (`.http`) выполняются внешним CLI `hurl`.
+Внешний терминал - agterm. В Neovim `<leader>et` открывает и скрывает нижний терминал, сохраняя сессию. Для перехода из Terminal в Normal нажми Esc дважды. HTTP-запросы (`.http`) выполняются внешним CLI `hurl`.
 
 ## Архитектура
 
@@ -17,9 +17,9 @@
 
 ### Клавиши и раскладки
 
-- Сочетания `<leader>e*` повторяют схему IDE с cmd+e; LSP-навигация Neovim - `gd gy gr gi gh`, переименование - `<leader>r`, code action - `<leader>a`, отладка - `<leader>d*`. Сочетания открытия панелей в IDE остаются с cmd+e, без дублей с `<leader>`.
-- Пользовательские shortcuts вводятся без Shift и содержат не более двух клавиш после `<leader>`. Встроенные команды Vim и стандартные shortcuts плагинов, включая `<`/`>` в Neo-tree и Shift+Tab в completion, сохраняются. Mappings не должны заставлять друг друга ждать `timeoutlen`: встроенные `gr*` и `gO` удалены, дубли kickstart `<leader>sf`, `<leader>sg`, `gW` не назначены.
-- `langmap` покрывает одиночные клавиши русской раскладки. Wrapper `lua/custom/ru_keys.lua`, установленный после `mapleader` и до первого mapping, добавляет ЙЦУКЕН-дубли для `<leader>` и `g` mappings, заданных через `vim.keymap.set` из `stdpath('config')`, включая buffer-local LSP и gitsigns. Mappings плагинов и `]`/`[` дублей не получают.
+- `<leader>ee/eg/ed/et` открывают дерево файлов, Git, отладчик и терминал соответственно. Поиск - `<leader>s*`, файлы - `<leader>p`, буферы - `<leader>b`, окна - `<leader>w*` (`wv/ws/wq/wo/w=`, фокус `wh/wj/wk/wl/ww`). LSP-навигация - `gd gy gr gi gh`, переименование - `<leader>r`, code action - `<leader>a`, отладка - `<leader>d*`. Направляющая - 120 колонок.
+- Пользовательские shortcuts вводятся без Shift и содержат не более двух клавиш после `<leader>`. Встроенные команды Vim и стандартные shortcuts плагинов, включая `<`/`>` в Neo-tree и Shift+Tab в completion, сохраняются. Mappings не должны заставлять друг друга ждать `timeoutlen`: встроенные `gr*` и `gO` удалены, дубли kickstart `<leader>sf` и `gW` не назначены.
+- `langmap` покрывает одиночные клавиши русской раскладки. Wrapper `lua/custom/ru_keys.lua`, установленный после `mapleader` и до первого mapping, добавляет ЙЦУКЕН-дубли для `<leader>`, `g`, `[` и `]` mappings, заданных через `vim.keymap.set` из `stdpath('config')`, включая `[b`/`]b`, `[d`/`]d` и buffer-local LSP и gitsigns (`[c`/`]c`). Mappings плагинов дублей не получают.
 - Option+Backspace (`<M-BS>`) в Insert удаляет предыдущее слово по стандартной семантике `<C-w>` и сохраняет Insert.
 - Git (buffer-local): `<leader>ha` - stage всего буфера, `<leader>hx` - reset всего буфера, `<leader>hl` - diff с предыдущим коммитом, `<leader>hf` - hunks всего репозитория в quickfix list.
 - Diagnostics: без inline-текста и virtual lines; значки и подчеркивания WARN и выше сохраняются. `[d`/`]d` переходят к сообщениям и открывают float без перехвата фокуса, `<leader>q` открывает diagnostic location list.
@@ -38,10 +38,12 @@
 - Отступы как в PyCharm/GoLand: 4 пробела, для Lua, JS, TS, JSON, HTML и CSS - 2; tab отображается шириной 4 колонки. Приоритет: `.editorconfig`, затем определенная guess-indent ширина, затем ftplugins и defaults. В файле с табуляцией уровень равен одному tab (`shiftwidth = 0`).
 - guess-indent в `lua/custom/plugins/editor.lua` запускается на `FileType` после ftplugins, не на `BufReadPost`, результат которого они перезаписали бы.
 - Python использует `python#GetIndent`, не treesitter: убранный вручную отступ пустой строки не возвращается; после `return`, `raise`, `pass`, `break`, `continue` строка выходит из блока; внутри скобок - один уровень с закрывающей скобкой на уровне открывающей строки (`g:python_indent`), как в ruff format.
-- conform форматирует при сохранении только filetypes из `formatters_by_ft`. Для остальных не запускается и LSP fallback. ruff не предоставляет hover, чтобы не конкурировать с basedpyright.
+- conform форматирует при сохранении только filetypes из `formatters_by_ft` и сообщает об ошибках форматтера (`notify_on_error = true`). Для остальных не запускается и LSP fallback. ruff не предоставляет hover, чтобы не конкурировать с ty.
+- Для Python LSP и оба шага форматирования (`ruff check --fix`, затем `ruff format`) используют `~/.local/bin/project-ruff`. Сервер запускается из корня проекта открытого файла, форматтер ищет Ruff от каталога файла. Поиск ближайшего `.venv/bin/ruff` заканчивается на границе Git-репозитория. При отсутствии Ruff используется Mason. Ошибка проектного Ruff видна пользователю. Правила берутся из конфигурации проекта, без неё действуют defaults Ruff.
 
 ### Тема и UI
 
+- Подсветка ссылок сохраняется, пока хотя бы один подключённый к буферу LSP поддерживает `textDocument/documentHighlight`. `<leader>th` переключает inlay hints только в текущем буфере.
 - Фон `mono` следует оформлению macOS. Цвета кода задает treesitter: группы `@lsp.*`, кроме `@lsp.mod.deprecated`, очищаются, чтобы semantic tokens не перекрывали тему.
 - Диагностика (`Diagnostic*`), git (`Added`, `Changed`, `Removed`, используемые gitsigns) и neotest используют цвета состояний текущей палитры, не фиксированные цвета. Значки файлов в обеих темах используют обычный цвет текста. Devicons API предоставляет `mini.icons`, без отдельного nvim-web-devicons.
 - Neo-tree: `subtle` для панели и неактивных вкладок, `elevated` для выбранной строки и активной вкладки, `muted` для второстепенных подписей.
@@ -50,10 +52,11 @@
 
 ### Файлы и поиск
 
+- Для обычных файлов включён штатный swap для восстановления несохранённых правок. `undofile` сохраняет историю отмен после записи.
 - [Neo-tree](lua/custom/plugins/neo-tree.lua): `<leader>ee` (дубль `<leader>уу`) переключает панель и показывает текущий файл. В панели `<leader>ey` копирует абсолютный путь выбранного файла или каталога в системный clipboard. Панель следует за буфером, сохраняя раскрытые каталоги; показ файла вне корня не меняет cwd. Winbar выбирает Files / Buffers / Git; `<`/`>` переключают источники, `H` показывает отфильтрованное, `?` открывает справку, `P` переключает preview.
 - Dotfiles и обычные gitignored-файлы видимы. Перечисленные зависимости/кэши, `docs/nxs/briefs/archive` и `docs/nxs/plans/completed` фильтруются с возможностью показа, не скрываются навсегда.
 - [Telescope](lua/custom/plugins/telescope.lua): имя файла первым, сортировка по возрастанию, ввод сверху. Flex layout вертикален только при ширине менее 120 колонок и высоте не менее 40 строк; иначе горизонтален, при нехватке места может скрыть preview. Поиск в текущем буфере и `vim.ui.select` используют компактные dropdowns.
-- `<leader>b` (дубль `<leader>и`) открывает buffer picker без ожидания продолжения комбинации; префикса `<leader>b…` нет. `<leader>es` - workspace symbols. `[b`/`]b` циклически переключают listed buffers в стандартном порядке, включая безымянные, без unlisted-панелей. `[b`/`]b` и `[d`/`]d` вводятся последовательно, без Shift.
+- `<leader>b` (дубль `<leader>и`) открывает buffer picker без ожидания продолжения комбинации; префикса `<leader>b…` нет. `<leader>sg` ищет текст по проекту, `<leader>so` - символы текущего файла, `<leader>ss` - workspace symbols. Список поисков открывается командой `:Telescope`, без отдельного mapping. `[b`/`]b` циклически переключают listed buffers в стандартном порядке, включая безымянные, без unlisted-панелей. `[b`/`]b` и `[d`/`]d` вводятся последовательно, без Shift.
 - `<leader><BS>` (Space, затем Backspace) закрывает буфер через `mini.bufremove`, сохраняя окна и splits, даже если буфер открыт в нескольких окнах. Замена: listed alternate buffer, предыдущий listed buffer, затем новый безымянный listed buffer. При несохраненных изменениях требуется подтверждение; отмена сохраняет текст и раскладку.
 - Поиск файлов и текста включает скрытые и gitignored-файлы, кроме явно исключенного шума; отдельного исключения для `.claude/projects` нет.
 

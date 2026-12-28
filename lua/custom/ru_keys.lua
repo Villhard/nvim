@@ -4,7 +4,7 @@ local M = {}
 local raw_set
 
 -- 'langmap' does not translate the keys of a multi-key mapping (<Space>ц never matches <leader>w),
--- so every <leader> and g mapping of this config is also registered with its Russian-layout keys.
+-- so every <leader>, g, [ and ] mapping of this config is also registered with its Russian-layout keys.
 local en = [[qwertyuiop[]asdfghjkl;'zxcvbnm,./`QWERTYUIOP{}ASDFGHJKL:"ZXCVBNM<>?~]]
 local ru = 'йцукенгшщзхъфывапролджэячсмитьбю.ёЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,Ё'
 
@@ -45,6 +45,8 @@ local function ru_lhs(lhs)
   end
   rest = lhs:match '^g(.+)$'
   if rest and rest:sub(1, 1) ~= '<' then return 'п' .. translate(rest) end
+  local bracket, bracket_rest = lhs:match '^([%[%]])(.+)$'
+  if bracket and bracket_rest:sub(1, 1) ~= '<' then return ru_of[bracket] .. translate(bracket_rest) end
 end
 
 -- Replaces vim.keymap.set so that mappings made by this config get a Russian twin.

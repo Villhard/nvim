@@ -102,7 +102,6 @@ require('telescope').setup {
 
 vim.keymap.set('n', '<leader>p', '<cmd>Telescope find_files<CR>', { desc = 'Find files' })
 vim.keymap.set('n', '<leader>b', '<cmd>Telescope buffers<CR>', { desc = 'Find open buffers' })
-vim.keymap.set('n', '<leader>ef', '<cmd>Telescope live_grep<CR>', { desc = 'Grep project text' })
-vim.keymap.set('n', '<leader>eo', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
-vim.keymap.set('n', '<leader>;', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
-vim.keymap.set('n', '<leader>es', '<cmd>Telescope lsp_dynamic_workspace_symbols<CR>', { desc = 'Workspace symbols' })
+vim.keymap.set('n', '<leader>sg', '<cmd>Telescope live_grep<CR>', { desc = '[S]earch project text ([G]rep)' })
+vim.keymap.set('n', '<leader>so', '<cmd>Telescope lsp_document_symbols<CR>', { desc = '[S]earch document [O]utline' })
+vim.keymap.set('n', '<leader>ss', '<cmd>Telescope lsp_dynamic_workspace_symbols<CR>', { desc = '[S]earch workspace [S]ymbols' })
