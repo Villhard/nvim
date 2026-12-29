@@ -36,6 +36,7 @@
 ### Скобки, отступы и форматирование
 
 - nvim-autopairs работает только в Insert с `check_ts = true` и стандартными правилами, без собственных правил по языкам. Открывающий символ вставляет пару; Backspace удаляет пустую пару; закрывающий символ перед таким же переводит курсор через него; Enter разделяет пару по строкам. Кавычки не образуют пары после буквы и внутри отмеченной treesitter строки. При открытом меню blink `<CR>` принимает item, иначе через fallback доходит до autopairs. Normal не меняется; оборачивание выделения - `sa` из mini.surround.
+- Парные скобки, теги и ключевые слова (`if`/`elif`/`else`/`end` и т.п.) подсвечивает и связывает по `%` плагин `vim-matchup` ([lua/custom/plugins/matchup.lua](lua/custom/plugins/matchup.lua)) с `deferred = 1`, `offscreen = { method = 'popup' }` и отключённым виртуальным текстом конца блока (`matchup_treesitter_disable_virtual_text = 1`).
 - Отступы как в PyCharm/GoLand: 4 пробела, для Lua, JS, TS, JSON, HTML и CSS - 2; tab отображается шириной 4 колонки. Приоритет: `.editorconfig`, затем определенная guess-indent ширина, затем ftplugins и defaults. В файле с табуляцией уровень равен одному tab (`shiftwidth = 0`).
 - guess-indent в `lua/custom/plugins/editor.lua` запускается на `FileType` после ftplugins, не на `BufReadPost`, результат которого они перезаписали бы.
 - Python использует `python#GetIndent`, не treesitter: убранный вручную отступ пустой строки не возвращается; после `return`, `raise`, `pass`, `break`, `continue` строка выходит из блока; внутри скобок - один уровень с закрывающей скобкой на уровне открывающей строки (`g:python_indent`), как в ruff format.
@@ -49,6 +50,7 @@
 - Диагностика (`Diagnostic*`), git (`Added`, `Changed`, `Removed`, используемые gitsigns) и neotest используют цвета состояний текущей палитры, не фиксированные цвета. Значки файлов в обеих темах используют обычный цвет текста. Devicons API предоставляет `mini.icons`, без отдельного nvim-web-devicons.
 - Neo-tree: `subtle` для панели и неактивных вкладок, `elevated` для выбранной строки и активной вкладки, `muted` для второстепенных подписей.
 - CursorTab: `muted` для ghost text и символов перехода; `remove`/`add`/`change` для фона удаления/добавления/изменения; `fg` на `elevated` для подписей перехода.
+- Парные скобки и слова (`vim-matchup`): `MatchParen` - инверсия `bg` на `fg` жирным, `MatchWord` - `fg` на `elevated` жирным с подчёркиванием.
 - Роли восстанавливаются ручными highlights при каждом `:colorscheme mono` в обеих темах. `GitSignsStaged*` и `GitSignsDiffStaged` предварительно очищаются: gitsigns иначе не пересчитает уже заданные цвета staged-состояний.
 
 ### Файлы и поиск

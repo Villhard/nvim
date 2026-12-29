@@ -288,7 +288,8 @@ hi("ModeMsg", { guifg = palette.fg, gui = "bold" })
 -- =============================================================================
 -- MATCH AND SPELL
 -- =============================================================================
-hi("MatchParen", { guibg = palette.elevated, gui = "bold" })
+hi("MatchParen", { guifg = palette.bg, guibg = palette.fg, gui = "bold" })
+hi("MatchWord", { guifg = palette.fg, guibg = palette.elevated, gui = "bold,underline" })
 hi("SpellBad", {
     guifg = palette.error,
     guisp = palette.error,
