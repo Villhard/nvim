@@ -7,7 +7,7 @@ require('neo-tree').setup {
   window = {
     mappings = {
       ['<space>'] = 'none',
-      ['<leader>ey'] = {
+      ['<leader>y'] = {
         function(state)
           local node = state.tree:get_node()
           if node and node.path then
@@ -47,4 +47,4 @@ require('neo-tree').setup {
   },
 }
 
-vim.keymap.set('n', '<leader>ee', '<cmd>Neotree toggle reveal<CR>', { desc = 'Toggle file tree' })
+vim.keymap.set('n', '<leader>e', '<cmd>Neotree toggle reveal<CR>', { desc = 'Explorer (Neo-tree)' })

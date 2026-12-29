@@ -17,12 +17,13 @@
 
 ### Клавиши и раскладки
 
-- `<leader>ee/eg/ed/et` открывают дерево файлов, Git, отладчик и терминал соответственно. Поиск - `<leader>s*`, файлы - `<leader>p`, буферы - `<leader>b`, окна - `<leader>w*` (`wv/ws/wq/wo/w=`, фокус `wh/wj/wk/wl/ww`). LSP-навигация - `gd gy gr gi gh`, переименование - `<leader>r`, code action - `<leader>a`, отладка - `<leader>d*`. Направляющая - 120 колонок.
-- Пользовательские shortcuts вводятся без Shift и содержат не более двух клавиш после `<leader>`. Встроенные команды Vim и стандартные shortcuts плагинов, включая `<`/`>` в Neo-tree и Shift+Tab в completion, сохраняются. Mappings не должны заставлять друг друга ждать `timeoutlen`: встроенные `gr*` и `gO` удалены, дубли kickstart `<leader>sf` и `gW` не назначены.
-- `langmap` покрывает одиночные клавиши русской раскладки. Wrapper `lua/custom/ru_keys.lua`, установленный после `mapleader` и до первого mapping, добавляет ЙЦУКЕН-дубли для `<leader>`, `g`, `[` и `]` mappings, заданных через `vim.keymap.set` из `stdpath('config')`, включая `[b`/`]b`, `[d`/`]d` и buffer-local LSP и gitsigns (`[c`/`]c`). Mappings плагинов дублей не получают.
+- Маппинги следуют конвенции LazyVim (см. полную шпаргалку в [KEYMAPS.md](KEYMAPS.md)): `<leader>e` - дерево файлов, `<leader><space>` / `<leader>ff` - файлы, `<leader>/` / `<leader>sg` - grep по проекту, `<leader>,` / `<leader>fb` - буферы, `<leader>fr` - недавние, `<leader>ft` - нижний терминал, `<leader>gg` - LazyGit, `<leader>c*` - код (`ca`/`cr`/`cf`), `<leader>s*` - поиск, `<leader>u*` - toggles (`uw`/`uh`/`ub`/`ud`), `<leader>d*` - отладка, `<leader>t*` - тесты, `<leader>w*` - окна. Сохранение - `<C-s>`, направляющая - 120 колонок.
+- Встроенные команды Vim и стандартные shortcuts плагинов, включая `<`/`>` в Neo-tree, Shift+Tab в completion и встроенные `[b`/`]b`, `[d`/`]d`, `K`, сохраняются. Подсказки префиксов и повторяемый submode `<leader>w` обслуживает `mini.clue` (`delay = 300`); `which-key.nvim` не используется.
+- Раскладка управляется модулем `lua/custom/layout.lua` через системный `im-select`: при `InsertLeave`, `CmdlineLeave`, `TermLeave` и `FocusGained` (в Normal) раскладка асинхронно переключается на `com.apple.keylayout.ABC`, а при `InsertEnter` возвращается раскладка, сохранённая при последнем `InsertLeave`. `langmap` остаётся страховкой на ~40 мс окно переключения; RU-дублей маппингов нет.
+- Окна: фокус - `<C-h/j/k/l>`, быстрые сплиты - `<leader>-` (вниз) и `<leader>|` (вправо), остальное - в submode `<leader>w` (`h/j/k/l`, `v`/`s`, `d`/`q`, `o`, `e`, `x`/`r`, `,`/`.`/`-`/`=`). Встроенный `<C-w>` сохранён, но не обязателен. `<Esc><Esc>` для выхода из terminal mode задан buffer-local только в нижнем терминале `<leader>ft`, чтобы не замедлять `Esc` в LazyGit.
 - Option+Backspace (`<M-BS>`) в Insert удаляет предыдущее слово по стандартной семантике `<C-w>` и сохраняет Insert.
-- Git (buffer-local): `<leader>ha` - stage всего буфера, `<leader>hx` - reset всего буфера, `<leader>hl` - diff с предыдущим коммитом, `<leader>hf` - hunks всего репозитория в quickfix list.
-- Diagnostics: без inline-текста и virtual lines; значки и подчеркивания WARN и выше сохраняются. `[d`/`]d` переходят к сообщениям и открывают float без перехвата фокуса, `<leader>q` открывает diagnostic location list.
+- Git (buffer-local): `]h`/`[h` - переход по hunks, `<leader>ghs`/`ghr` - stage/reset hunk, `<leader>ghS`/`ghR` - stage/reset буфера, `<leader>ghp`/`ghi` - preview hunk, `<leader>ghb` - blame line, `<leader>ghd`/`ghD` - diff с индексом / предыдущим коммитом, `<leader>ghf`/`ghq` - hunks репозитория/файла в quickfix list, `<leader>ub`/`ud` - toggle blame/word diff.
+- Diagnostics: без inline-текста и virtual lines; значки и подчеркивания WARN и выше сохраняются. Встроенные `[d`/`]d` переходят к сообщениям и открывают float без перехвата фокуса, `<leader>sd` открывает Telescope diagnostics.
 
 ### Completion, AI и snippets
 
@@ -43,7 +44,7 @@
 
 ### Тема и UI
 
-- Подсветка ссылок сохраняется, пока хотя бы один подключённый к буферу LSP поддерживает `textDocument/documentHighlight`. `<leader>th` переключает inlay hints только в текущем буфере.
+- Подсветка ссылок сохраняется, пока хотя бы один подключённый к буферу LSP поддерживает `textDocument/documentHighlight`. `<leader>uh` переключает inlay hints только в текущем буфере.
 - Фон `mono` следует оформлению macOS. Цвета кода задает treesitter: группы `@lsp.*`, кроме `@lsp.mod.deprecated`, очищаются, чтобы semantic tokens не перекрывали тему.
 - Диагностика (`Diagnostic*`), git (`Added`, `Changed`, `Removed`, используемые gitsigns) и neotest используют цвета состояний текущей палитры, не фиксированные цвета. Значки файлов в обеих темах используют обычный цвет текста. Devicons API предоставляет `mini.icons`, без отдельного nvim-web-devicons.
 - Neo-tree: `subtle` для панели и неактивных вкладок, `elevated` для выбранной строки и активной вкладки, `muted` для второстепенных подписей.
@@ -53,11 +54,11 @@
 ### Файлы и поиск
 
 - Для обычных файлов включён штатный swap для восстановления несохранённых правок. `undofile` сохраняет историю отмен после записи.
-- [Neo-tree](lua/custom/plugins/neo-tree.lua): `<leader>ee` (дубль `<leader>уу`) переключает панель и показывает текущий файл. В панели `<leader>ey` копирует абсолютный путь выбранного файла или каталога в системный clipboard. Панель следует за буфером, сохраняя раскрытые каталоги; показ файла вне корня не меняет cwd. Winbar выбирает Files / Buffers / Git; `<`/`>` переключают источники, `H` показывает отфильтрованное, `?` открывает справку, `P` переключает preview.
+- [Neo-tree](lua/custom/plugins/neo-tree.lua): `<leader>e` переключает панель и показывает текущий файл. В панели `<leader>y` копирует абсолютный путь выбранного файла или каталога в системный clipboard. Панель следует за буфером, сохраняя раскрытые каталоги; показ файла вне корня не меняет cwd. Winbar выбирает Files / Buffers / Git; `<`/`>` переключают источники, `H` показывает отфильтрованное, `?` открывает справку, `P` переключает preview.
 - Dotfiles и обычные gitignored-файлы видимы. Перечисленные зависимости/кэши, `docs/nxs/briefs/archive` и `docs/nxs/plans/completed` фильтруются с возможностью показа, не скрываются навсегда.
-- [Telescope](lua/custom/plugins/telescope.lua): имя файла первым, сортировка по возрастанию, ввод сверху. Flex layout вертикален только при ширине менее 120 колонок и высоте не менее 40 строк; иначе горизонтален, при нехватке места может скрыть preview. Поиск в текущем буфере и `vim.ui.select` используют компактные dropdowns.
-- `<leader>b` (дубль `<leader>и`) открывает buffer picker без ожидания продолжения комбинации; префикса `<leader>b…` нет. `<leader>sg` ищет текст по проекту, `<leader>so` - символы текущего файла, `<leader>ss` - workspace symbols. Список поисков открывается командой `:Telescope`, без отдельного mapping. `[b`/`]b` циклически переключают listed buffers в стандартном порядке, включая безымянные, без unlisted-панелей. `[b`/`]b` и `[d`/`]d` вводятся последовательно, без Shift.
-- `<leader><BS>` (Space, затем Backspace) закрывает буфер через `mini.bufremove`, сохраняя окна и splits, даже если буфер открыт в нескольких окнах. Замена: listed alternate buffer, предыдущий listed buffer, затем новый безымянный listed buffer. При несохраненных изменениях требуется подтверждение; отмена сохраняет текст и раскладку.
+- [Telescope](lua/custom/plugins/telescope.lua): имя файла первым, сортировка по возрастанию, ввод сверху. Flex layout вертикален только при ширине менее 120 колонок и высоте не менее 40 строк; иначе горизонтален, при нехватке места может скрыть preview. Поиск в текущем буфере (`<leader>sb`) и `vim.ui.select` используют компактные dropdowns.
+- `<leader>,` и `<leader>fb` открывают buffer picker, `<leader><space>` и `<leader>ff` - find files, `<leader>fr` - recent files, `<leader>/` и `<leader>sg` - grep по проекту, `<leader>ss` - символы текущего файла, `<leader>sS` - workspace symbols. Список поисков открывается командой `:Telescope`, без отдельного mapping. Встроенные `[b`/`]b` циклически переключают listed buffers.
+- `<leader>bd` закрывает буфер через `mini.bufremove`, сохраняя окна и splits, даже если буфер открыт в нескольких окнах. Замена: listed alternate buffer, предыдущий listed buffer, затем новый безымянный listed buffer. При несохраненных изменениях требуется подтверждение; отмена сохраняет текст и раскладку.
 - Поиск файлов и текста включает скрытые и gitignored-файлы, кроме явно исключенного шума; отдельного исключения для `.claude/projects` нет.
 
 ## Зависимости и эксплуатация

@@ -98,8 +98,8 @@ do
   vim.g.mapleader = ' '
   vim.g.maplocalleader = ' '
 
-  -- Russian-layout twins for every <leader>, g, [ and ] mapping made below; must precede the first mapping.
-  require('custom.ru_keys').setup()
+  -- Automatic macOS layout switching via im-select + langmap fallback.
+  require 'custom.layout'
 
   -- Set to true if you have a Nerd Font installed and selected in the terminal
   vim.g.have_nerd_font = true
@@ -143,8 +143,8 @@ do
   -- Decrease update time
   vim.o.updatetime = 250
 
-  -- Decrease mapped sequence wait time
-  vim.o.timeoutlen = 300
+  -- Mapped sequence wait time (mini.clue handles prefix popups independently)
+  vim.o.timeoutlen = 1000
 
   -- Configure how new splits should be opened
   vim.o.splitright = true
@@ -188,6 +188,9 @@ do
   --  See `:help hlsearch`
   vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
+  -- Save file with Ctrl+S (LazyVim convention)
+  vim.keymap.set({ 'i', 'x', 'n', 's' }, '<C-s>', '<cmd>w<CR><esc>', { desc = 'Save file' })
+
   -- Delete the previous word with Option+Backspace without leaving Insert mode.
   vim.keymap.set('i', '<M-BS>', '<C-w>', { desc = 'Delete previous word' })
 
@@ -215,39 +218,16 @@ do
     },
   }
 
-  -- Explicit [d/]d bindings mirror Neovim defaults so custom.ru_keys adds ЙЦУКЕН twins without losing count or float.
-  vim.keymap.set('n', '[d', function() vim.diagnostic.jump { count = -vim.v.count1 } end, { desc = 'Jump to the previous diagnostic in the current buffer' })
-  vim.keymap.set('n', ']d', function() vim.diagnostic.jump { count = vim.v.count1 } end, { desc = 'Jump to the next diagnostic in the current buffer' })
-  vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+  -- Built-in `[d` / `]d` use the `jump.on_jump` hook above to open the float without stealing focus.
 
-  -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
-  -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
-  -- is not what someone will guess without a bit more experience.
-  --
-  -- NOTE: This won't work in all terminal emulators/tmux/etc. Try your own mapping
-  -- or just use <C-\><C-n> to exit terminal mode
-  vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
-
-  -- TIP: Disable arrow keys in normal mode
-  -- vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
-  -- vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
-  -- vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
-  -- vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
-
-  -- Keybinds to make split navigation easier.
-  --  Use CTRL+<hjkl> to switch between windows
-  --
-  --  See `:help wincmd` for a list of all window commands
+  -- Keybinds to make split navigation and creation easier (LazyVim convention).
+  --  Use CTRL+<hjkl> to switch between windows, `<leader>-` / `<leader>|` to split.
   vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
   vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
   vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
   vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
-
-  -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
-  -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
-  -- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
-  -- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
-  -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
+  vim.keymap.set('n', '<leader>-', '<cmd>split<CR>', { desc = 'Split window below' })
+  vim.keymap.set('n', '<leader>|', '<cmd>vsplit<CR>', { desc = 'Split window right' })
 
   -- [[ Basic Autocommands ]]
   --  See `:help lua-guide-autocommands`
@@ -372,64 +352,46 @@ do
       topdelete = { text = '‾' }, ---@diagnostic disable-line: missing-fields
       changedelete = { text = '~' }, ---@diagnostic disable-line: missing-fields
     },
-    -- gitsigns.nvim's recommended keymaps:
+    -- gitsigns.nvim keymaps (LazyVim convention):
     on_attach = function(bufnr)
       -- Navigation
-      vim.keymap.set('n', ']c', function()
+      vim.keymap.set('n', ']h', function()
         if vim.wo.diff then
           vim.cmd.normal { ']c', bang = true }
         else
           gitsigns.nav_hunk('next', { foldopen = vim.wo.foldenable })
         end
-      end, { desc = 'Jump to next git [c]hange', buf = bufnr })
+      end, { desc = 'Next git hunk', buf = bufnr })
 
-      vim.keymap.set('n', '[c', function()
+      vim.keymap.set('n', '[h', function()
         if vim.wo.diff then
           vim.cmd.normal { '[c', bang = true }
         else
           gitsigns.nav_hunk('prev', { foldopen = vim.wo.foldenable })
         end
-      end, { desc = 'Jump to previous git [c]hange', buf = bufnr })
+      end, { desc = 'Previous git hunk', buf = bufnr })
 
       -- Visual mode actions
-      vim.keymap.set('v', '<leader>hs', function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [s]tage hunk', buf = bufnr })
-      vim.keymap.set('v', '<leader>hr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [r]eset hunk', buf = bufnr })
+      vim.keymap.set('v', '<leader>ghs', function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'Stage hunk', buf = bufnr })
+      vim.keymap.set('v', '<leader>ghr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'Reset hunk', buf = bufnr })
       -- Normal mode actions
-      vim.keymap.set('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'git [s]tage hunk', buf = bufnr })
-      vim.keymap.set('n', '<leader>hr', gitsigns.reset_hunk, { desc = 'git [r]eset hunk', buf = bufnr })
-      vim.keymap.set('n', '<leader>ha', gitsigns.stage_buffer, { desc = 'git stage [a]ll of buffer', buf = bufnr })
-      vim.keymap.set('n', '<leader>hx', gitsigns.reset_buffer, { desc = 'git reset whole buffer', buf = bufnr })
-      vim.keymap.set('n', '<leader>hp', gitsigns.preview_hunk, { desc = 'git [p]review hunk', buf = bufnr })
-      vim.keymap.set('n', '<leader>hi', gitsigns.preview_hunk_inline, { desc = 'git preview hunk [i]nline', buf = bufnr })
-      vim.keymap.set('n', '<leader>hb', function() gitsigns.blame_line { full = true } end, { desc = 'git [b]lame line', buf = bufnr })
-      vim.keymap.set('n', '<leader>hd', gitsigns.diffthis, { desc = 'git [d]iff against index', buf = bufnr })
-      vim.keymap.set('n', '<leader>hl', function() gitsigns.diffthis '~' end, { desc = 'git diff against [l]ast commit', buf = bufnr })
-      vim.keymap.set('n', '<leader>hf', function() gitsigns.setqflist 'all' end, { desc = 'git hunk quickfix list (all [f]iles in repo)', buf = bufnr })
-      vim.keymap.set('n', '<leader>hq', gitsigns.setqflist, { desc = 'git hunk [q]uickfix list (all changes in this file)', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghs', gitsigns.stage_hunk, { desc = 'Stage hunk', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghr', gitsigns.reset_hunk, { desc = 'Reset hunk', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghS', gitsigns.stage_buffer, { desc = 'Stage buffer', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghR', gitsigns.reset_buffer, { desc = 'Reset buffer', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghp', gitsigns.preview_hunk, { desc = 'Preview hunk', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghi', gitsigns.preview_hunk_inline, { desc = 'Preview hunk inline', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghb', function() gitsigns.blame_line { full = true } end, { desc = 'Blame line', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghd', gitsigns.diffthis, { desc = 'Diff against index', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghD', function() gitsigns.diffthis '~' end, { desc = 'Diff against last commit', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghf', function() gitsigns.setqflist 'all' end, { desc = 'Hunks quickfix (repo)', buf = bufnr })
+      vim.keymap.set('n', '<leader>ghq', gitsigns.setqflist, { desc = 'Hunks quickfix (file)', buf = bufnr })
       -- Toggles
-      vim.keymap.set('n', '<leader>tb', gitsigns.toggle_current_line_blame, { desc = '[T]oggle git show [b]lame line', buf = bufnr })
-      vim.keymap.set('n', '<leader>tw', gitsigns.toggle_word_diff, { desc = '[T]oggle git intra-line [w]ord diff', buf = bufnr })
+      vim.keymap.set('n', '<leader>ub', gitsigns.toggle_current_line_blame, { desc = 'Toggle git blame line', buf = bufnr })
+      vim.keymap.set('n', '<leader>ud', gitsigns.toggle_word_diff, { desc = 'Toggle git word diff', buf = bufnr })
       -- Text object
-      vim.keymap.set({ 'o', 'x' }, 'ih', gitsigns.select_hunk, { desc = 'text object [i]nside [h]unk', buf = bufnr })
+      vim.keymap.set({ 'o', 'x' }, 'ih', gitsigns.select_hunk, { desc = 'Inside git hunk', buf = bufnr })
     end,
-  }
-
-  -- Useful plugin to show you pending keybinds.
-  vim.pack.add { gh 'folke/which-key.nvim' }
-  require('which-key').setup {
-    -- Delay between pressing a key and opening which-key (milliseconds)
-    delay = 0,
-    icons = { mappings = vim.g.have_nerd_font },
-    -- Document existing key chains
-    spec = {
-      { '<leader>e', group = '[E]xplore' },
-      { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
-      { '<leader>t', group = '[T]oggle' },
-      { '<leader>w', group = '[W]indow' },
-      { '<leader>d', group = '[D]ebug' },
-      { '<leader>x', group = 'Tests' },
-      { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
-    },
   }
 
   -- [[ Colorscheme ]]
@@ -442,6 +404,68 @@ do
   -- [[ mini.nvim ]]
   --  A collection of various small independent plugins/modules
   vim.pack.add { gh 'nvim-mini/mini.nvim' }
+
+  -- Show pending keybinds and provide a repeatable `<leader>w` window submode.
+  local miniclue = require 'mini.clue'
+  miniclue.setup {
+    window = {
+      delay = 300,
+      config = { width = 'auto' },
+    },
+    triggers = {
+      { mode = 'n', keys = '<Leader>' },
+      { mode = 'x', keys = '<Leader>' },
+      { mode = 'n', keys = 'g' },
+      { mode = 'x', keys = 'g' },
+      { mode = 'n', keys = '[' },
+      { mode = 'n', keys = ']' },
+      { mode = 'n', keys = "'" },
+      { mode = 'n', keys = '`' },
+      { mode = 'x', keys = "'" },
+      { mode = 'x', keys = '`' },
+      { mode = 'n', keys = '"' },
+      { mode = 'x', keys = '"' },
+      { mode = 'i', keys = '<C-r>' },
+      { mode = 'c', keys = '<C-r>' },
+      { mode = 'n', keys = 'z' },
+      { mode = 'x', keys = 'z' },
+      { mode = 'n', keys = '<C-w>' },
+    },
+    clues = {
+      { mode = 'n', keys = '<Leader>b', desc = '+Buffer' },
+      { mode = 'n', keys = '<Leader>c', desc = '+Code' },
+      { mode = 'x', keys = '<Leader>c', desc = '+Code' },
+      { mode = 'n', keys = '<Leader>d', desc = '+Debug' },
+      { mode = 'n', keys = '<Leader>f', desc = '+Find/File' },
+      { mode = 'n', keys = '<Leader>g', desc = '+Git' },
+      { mode = 'n', keys = '<Leader>gh', desc = '+Hunks' },
+      { mode = 'x', keys = '<Leader>gh', desc = '+Hunks' },
+      { mode = 'n', keys = '<Leader>s', desc = '+Search' },
+      { mode = 'x', keys = '<Leader>s', desc = '+Search' },
+      { mode = 'n', keys = '<Leader>t', desc = '+Test' },
+      { mode = 'n', keys = '<Leader>u', desc = '+UI/Toggle' },
+      { mode = 'n', keys = '<Leader>w', desc = '+Window' },
+      -- Repeatable window submode under `<Leader>w`
+      { mode = 'n', keys = '<Leader>wh', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>wj', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>wk', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>wl', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>ww', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>wx', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>wr', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>w,', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>w.', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>w-', postkeys = '<Leader>w' },
+      { mode = 'n', keys = '<Leader>w=', postkeys = '<Leader>w' },
+      miniclue.gen_clues.builtin_completion(),
+      miniclue.gen_clues.g(),
+      miniclue.gen_clues.marks(),
+      miniclue.gen_clues.registers(),
+      miniclue.gen_clues.square_brackets(),
+      miniclue.gen_clues.windows(),
+      miniclue.gen_clues.z(),
+    },
+  }
 
   -- If a nerd font is available, load the icons module for pretty icons in various plugins.
   if vim.g.have_nerd_font then
@@ -551,13 +575,12 @@ do
 
   -- See `:help telescope.builtin`
   local builtin = require 'telescope.builtin'
-  vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
-  vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
-  vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-  vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
-  vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
-  vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
-  vim.keymap.set('n', '<leader>sc', builtin.commands, { desc = '[S]earch [C]ommands' })
+  vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = 'Search help' })
+  vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = 'Search keymaps' })
+  vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = 'Search current word' })
+  vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = 'Search diagnostics' })
+  vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = 'Search resume' })
+  vim.keymap.set('n', '<leader>sc', builtin.commands, { desc = 'Search commands' })
 
   -- Add Telescope-based LSP pickers when an LSP attaches to a buffer.
   -- If you later switch picker plugins, this is where to update these mappings.
@@ -567,49 +590,36 @@ do
       local buf = event.buf
 
       -- Find references for the word under your cursor.
-      vim.keymap.set('n', 'gr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
+      vim.keymap.set('n', 'gr', builtin.lsp_references, { buffer = buf, desc = 'Goto references' })
 
-      -- Jump to the implementation of the word under your cursor.
-      -- Useful when your language has ways of declaring types without an actual implementation.
-      vim.keymap.set('n', 'gi', builtin.lsp_implementations, { buffer = buf, desc = '[G]oto [I]mplementation' })
+      -- Jump to the implementation of the word under your cursor (LazyVim convention: gI).
+      vim.keymap.set('n', 'gI', builtin.lsp_implementations, { buffer = buf, desc = 'Goto implementation' })
 
-      -- Jump to the definition of the word under your cursor.
-      -- This is where a variable was first declared, or where a function is defined, etc.
-      -- To jump back, press <C-t>.
-      vim.keymap.set('n', 'gd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
+      -- Jump to the definition of the word under your cursor. To jump back, press <C-t>.
+      vim.keymap.set('n', 'gd', builtin.lsp_definitions, { buffer = buf, desc = 'Goto definition' })
 
-      -- Jump to the type of the word under your cursor.
-      -- Useful when you're not sure what type a variable is and you want to see
-      -- the definition of its *type*, not where it was *defined*.
+      -- Jump to the type definition of the word under your cursor.
       vim.keymap.set('n', 'gy', builtin.lsp_type_definitions, { buffer = buf, desc = 'Goto type definition' })
     end,
   })
 
-  -- Override default behavior and theme when searching
-  vim.keymap.set('n', '<leader>/', function()
-    -- You can pass additional configuration to Telescope to change the theme, layout, etc.
+  -- Fuzzily search in the current buffer (LazyVim convention: <leader>sb)
+  vim.keymap.set('n', '<leader>sb', function()
     builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
       winblend = 10,
       previewer = false,
     })
-  end, { desc = '[/] Fuzzily search in current buffer' })
+  end, { desc = 'Search in current buffer' })
 
-  -- It's also possible to pass additional configuration options.
-  --  See `:help telescope.builtin.live_grep()` for information about particular keys
-  vim.keymap.set(
-    'n',
-    '<leader>s/',
-    function()
-      builtin.live_grep {
-        grep_open_files = true,
-        prompt_title = 'Live Grep in Open Files',
-      }
-    end,
-    { desc = '[S]earch [/] in Open Files' }
-  )
+  vim.keymap.set('n', '<leader>s/', function()
+    builtin.live_grep {
+      grep_open_files = true,
+      prompt_title = 'Live Grep in Open Files',
+    }
+  end, { desc = 'Search in open files' })
 
   -- Shortcut for searching your Neovim configuration files
-  vim.keymap.set('n', '<leader>sn', function() builtin.find_files { cwd = vim.fn.stdpath 'config', follow = true } end, { desc = '[S]earch [N]eovim files' })
+  vim.keymap.set('n', '<leader>sn', function() builtin.find_files { cwd = vim.fn.stdpath 'config', follow = true } end, { desc = 'Search Neovim config' })
 end
 
 -- ============================================================
@@ -692,15 +702,13 @@ do
         vim.keymap.set(mode, keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
       end
 
-      map('gh', vim.lsp.buf.hover, 'Hover')
+      -- Hover uses Neovim's built-in `K`.
 
-      -- Rename the variable under your cursor.
-      --  Most Language Servers support renaming across files, etc.
-      map('<leader>r', vim.lsp.buf.rename, '[R]ename')
+      -- Rename the variable under your cursor (LazyVim convention: <leader>cr).
+      map('<leader>cr', vim.lsp.buf.rename, 'Rename')
 
-      -- Execute a code action, usually your cursor needs to be on top of an error
-      -- or a suggestion from your LSP for this to activate.
-      map('<leader>a', vim.lsp.buf.code_action, 'Code [A]ction', { 'n', 'x' })
+      -- Execute a code action (LazyVim convention: <leader>ca).
+      map('<leader>ca', vim.lsp.buf.code_action, 'Code action', { 'n', 'x' })
 
       -- The following two autocommands are used to highlight references of the
       -- word under your cursor when your cursor rests there for a little while.
@@ -729,10 +737,10 @@ do
       --
       -- This may be unwanted, since they displace some of your code
       if client and client:supports_method('textDocument/inlayHint', event.buf) then
-        map('<leader>th', function()
+        map('<leader>uh', function()
           local filter = { bufnr = event.buf }
           vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
-        end, '[T]oggle Inlay [H]ints')
+        end, 'Toggle inlay hints')
       end
     end,
   })
@@ -908,7 +916,7 @@ do
     formatters_by_ft = formatters_by_ft,
   }
 
-  vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format { async = true } end, { desc = '[F]ormat buffer' })
+  vim.keymap.set({ 'n', 'v' }, '<leader>cf', function() require('conform').format { async = true } end, { desc = 'Format buffer' })
 end
 
 -- ============================================================

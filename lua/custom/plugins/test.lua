@@ -13,7 +13,7 @@ neotest.setup {
   },
 }
 
-vim.keymap.set('n', '<leader>xx', neotest.run.run, { desc = 'Test: run nearest' })
-vim.keymap.set('n', '<leader>xf', function() neotest.run.run(vim.fn.expand '%') end, { desc = 'Test: run file' })
-vim.keymap.set('n', '<leader>xs', neotest.summary.toggle, { desc = 'Test: toggle summary' })
-vim.keymap.set('n', '<leader>xo', function() neotest.output.open { enter = true } end, { desc = 'Test: show output' })
+vim.keymap.set('n', '<leader>tr', neotest.run.run, { desc = 'Test: run nearest' })
+vim.keymap.set('n', '<leader>tt', function() neotest.run.run(vim.fn.expand '%') end, { desc = 'Test: run file' })
+vim.keymap.set('n', '<leader>ts', neotest.summary.toggle, { desc = 'Test: toggle summary' })
+vim.keymap.set('n', '<leader>to', function() neotest.output.open { enter = true } end, { desc = 'Test: show output' })

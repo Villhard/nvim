@@ -1,9 +1,9 @@
 vim.o.title = true
 
--- Long lines do not wrap by default; <leader>tl toggles wrapping in the current window.
+-- Long lines do not wrap by default; <leader>uw toggles wrapping in the current window.
 vim.o.wrap = false
 vim.o.colorcolumn = '120'
-vim.keymap.set('n', '<leader>tl', '<cmd>setlocal wrap!<CR>', { desc = '[T]oggle [L]ine wrap' })
+vim.keymap.set('n', '<leader>uw', '<cmd>setlocal wrap!<CR>', { desc = 'Toggle line wrap' })
 
 -- Indent width when guess-indent has nothing to detect (a new or flat file):
 -- 4 spaces, 2 for languages whose formatters use 2, a tab shown as 4 columns.
@@ -32,36 +32,30 @@ vim.g.python_indent = { open_paren = 'shiftwidth()', nested_paren = 'shiftwidth(
 -- Keep all text visible; no folding providers or mappings.
 vim.o.foldenable = false
 
--- Make Vim motions work on the Russian (ЙЦУКЕН) keyboard layout.
--- In Normal/Visual/Operator-pending modes a Russian letter maps to the
--- command on the same physical key (й->q, ф->a, ...). Insert mode is unaffected.
---   See `:help 'langmap'`
-vim.opt.langmap = 'ФИСВУАПРШОЛДЬТЩЗЙКЫЕГМЦЧНЯ;ABCDEFGHIJKLMNOPQRSTUVWXYZ,'
-  .. 'фисвуапршолдьтщзйкыегмцчня;abcdefghijklmnopqrstuvwxyz,'
-  -- Punctuation, all of it except lowercase ',' and ';' — those are langmap's
-  -- own separators and would need escaping. The rest maps cleanly:
-  --   ю->.(repeat change)  ё->`  х->[  ъ->]  э->'
-  --   Ж->: (cmdline)  Б-><  Ю->> (visual indent)  Э->"  Х->{  Ъ->}  Ё->~
-  .. [[ю.ё`х[ъ]э'Ж:Б<Ю>Э"Х{Ъ}Ё~]]
+-- Buffer management (LazyVim convention; built-in `[b` / `]b` cycle listed buffers).
+vim.keymap.set('n', '<leader>bd', function() require('mini.bufremove').delete(0, false) end, { desc = 'Delete buffer' })
 
-vim.keymap.set('n', '<leader><leader>', '<cmd>write<CR>', { desc = 'Write file' })
-vim.keymap.set('n', '<leader><BS>', function() require('mini.bufremove').delete(0, false) end, { desc = 'Close buffer' })
-vim.keymap.set('n', '[b', '<cmd>bprevious<CR>', { desc = 'Previous buffer' })
-vim.keymap.set('n', ']b', '<cmd>bnext<CR>', { desc = 'Next buffer' })
-
-vim.keymap.set('n', '<leader>wv', '<cmd>vsplit<CR>', { desc = '[W]indow [V]ertical split' })
-vim.keymap.set('n', '<leader>ws', '<cmd>split<CR>', { desc = '[W]indow horizontal [S]plit' })
-vim.keymap.set('n', '<leader>wq', '<cmd>close<CR>', { desc = '[W]indow close' })
-vim.keymap.set('n', '<leader>wo', '<cmd>only<CR>', { desc = '[W]indow [O]nly' })
-vim.keymap.set('n', '<leader>w=', '<cmd>wincmd =<CR>', { desc = '[W]indow equalize sizes' })
-vim.keymap.set('n', '<leader>wh', '<cmd>wincmd h<CR>', { desc = '[W]indow focus left' })
-vim.keymap.set('n', '<leader>wj', '<cmd>wincmd j<CR>', { desc = '[W]indow focus down' })
-vim.keymap.set('n', '<leader>wk', '<cmd>wincmd k<CR>', { desc = '[W]indow focus up' })
-vim.keymap.set('n', '<leader>wl', '<cmd>wincmd l<CR>', { desc = '[W]indow focus right' })
-vim.keymap.set('n', '<leader>ww', '<cmd>wincmd p<CR>', { desc = '[W]indow previous' })
+-- Window management under `<leader>w` (repeatable submode configured in mini.clue).
+vim.keymap.set('n', '<leader>wv', '<cmd>vsplit<CR>', { desc = 'Split right' })
+vim.keymap.set('n', '<leader>ws', '<cmd>split<CR>', { desc = 'Split below' })
+vim.keymap.set('n', '<leader>wd', '<cmd>close<CR>', { desc = 'Close window' })
+vim.keymap.set('n', '<leader>wq', '<cmd>close<CR>', { desc = 'Close window' })
+vim.keymap.set('n', '<leader>wo', '<cmd>only<CR>', { desc = 'Only this window' })
+vim.keymap.set('n', '<leader>we', '<cmd>wincmd =<CR>', { desc = 'Equalize window sizes' })
+vim.keymap.set('n', '<leader>wh', '<cmd>wincmd h<CR>', { desc = 'Focus left' })
+vim.keymap.set('n', '<leader>wj', '<cmd>wincmd j<CR>', { desc = 'Focus down' })
+vim.keymap.set('n', '<leader>wk', '<cmd>wincmd k<CR>', { desc = 'Focus up' })
+vim.keymap.set('n', '<leader>wl', '<cmd>wincmd l<CR>', { desc = 'Focus right' })
+vim.keymap.set('n', '<leader>ww', '<cmd>wincmd p<CR>', { desc = 'Previous window' })
+vim.keymap.set('n', '<leader>wx', '<cmd>wincmd x<CR>', { desc = 'Swap window' })
+vim.keymap.set('n', '<leader>wr', '<cmd>wincmd r<CR>', { desc = 'Rotate windows' })
+vim.keymap.set('n', '<leader>w,', '<cmd>vertical resize -5<CR>', { desc = 'Narrower' })
+vim.keymap.set('n', '<leader>w.', '<cmd>vertical resize +5<CR>', { desc = 'Wider' })
+vim.keymap.set('n', '<leader>w-', '<cmd>resize -3<CR>', { desc = 'Shorter' })
+vim.keymap.set('n', '<leader>w=', '<cmd>resize +3<CR>', { desc = 'Taller' })
 
 local terminal
-vim.keymap.set('n', '<leader>et', function()
+vim.keymap.set('n', '<leader>ft', function()
   if terminal and vim.api.nvim_buf_is_valid(terminal) then
     local win = vim.fn.bufwinid(terminal)
     if win ~= -1 then
@@ -76,6 +70,7 @@ vim.keymap.set('n', '<leader>et', function()
     terminal = vim.api.nvim_get_current_buf()
     vim.bo.bufhidden = 'hide'
     vim.bo.buflisted = false
+    vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { buffer = terminal, desc = 'Exit terminal mode' })
     vim.api.nvim_create_autocmd('TermClose', {
       buffer = terminal,
       once = true,
