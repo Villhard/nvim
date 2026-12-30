@@ -916,7 +916,19 @@ do
     formatters_by_ft = formatters_by_ft,
   }
 
-  vim.keymap.set({ 'n', 'v' }, '<leader>cf', function() require('conform').format { async = true } end, { desc = 'Format buffer' })
+  vim.keymap.set({ 'n', 'x' }, '<leader>cf', function()
+    local mode = vim.fn.mode()
+    local opts = { async = true }
+    if vim.bo.filetype == 'python' and mode ~= 'n' then
+      if mode == '\22' then
+        vim.notify('Ruff needs a character or line selection', vim.log.levels.WARN)
+        return
+      end
+      -- A whole-file fix can remove lines above the selection and invalidate its range.
+      opts.formatters = { 'ruff_format' }
+    end
+    require('conform').format(opts)
+  end, { desc = 'Format buffer or selection' })
 end
 
 -- ============================================================
@@ -1068,6 +1080,8 @@ do
   }
   require('nvim-treesitter').install(parsers)
 
+  local native_indent = { python = true, yaml = true, go = true, html = true }
+
   ---@param buf integer
   ---@param language string
   local function treesitter_try_attach(buf, language)
@@ -1080,13 +1094,9 @@ do
     -- Enable syntax highlighting and other treesitter features
     vim.treesitter.start(buf, language)
 
-    -- Check if treesitter indentation is available for this language, and if so enable it
-    -- in case there is no indent query, the indentexpr will fallback to the vim's built in one
-    local has_indent_query = vim.treesitter.query.get(language, 'indents') ~= nil
-
-    -- Enable treesitter based indentation. Python keeps the built-in python#GetIndent:
-    -- it keeps an indent removed by hand on an empty line, treesitter puts it back
-    if has_indent_query and language ~= 'python' then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
+    -- Keep native indent for Python dedents and incomplete YAML, Go and HTML blocks.
+    if native_indent[language] then return end
+    if vim.treesitter.query.get(language, 'indents') then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
   end
 
   local available_parsers = require('nvim-treesitter').get_available()

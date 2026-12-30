@@ -4,7 +4,7 @@
 
 Повседневный редактор для Python, Go, JS/TS, HTML, CSS, Dockerfile, CI YAML, SQL и protobuf, включая отладку. PyCharm и GoLand остаются для сложных рефакторингов и баз данных; другие языки и форматы пока вне рамок конфигурации.
 
-Внешний терминал - agterm. В Neovim `<leader>et` открывает и скрывает нижний терминал, сохраняя сессию. Для перехода из Terminal в Normal нажми Esc дважды. HTTP-запросы (`.http`) выполняются внешним CLI `hurl`.
+Внешний терминал - agterm. В Neovim `<leader>ft` открывает и скрывает нижний терминал, сохраняя сессию. Для перехода из Terminal в Normal нажми Esc дважды. HTTP-запросы (`.http`) выполняются внешним CLI `hurl`.
 
 ## Архитектура
 
@@ -19,7 +19,7 @@
 
 - Маппинги следуют конвенции LazyVim (см. полную шпаргалку в [KEYMAPS.md](KEYMAPS.md)): `<leader>e` - дерево файлов, `<leader><space>` / `<leader>ff` - файлы, `<leader>/` / `<leader>sg` - grep по проекту, `<leader>,` / `<leader>fb` - буферы, `<leader>fr` - недавние, `<leader>ft` - нижний терминал, `<leader>gg` - LazyGit, `<leader>c*` - код (`ca`/`cr`/`cf`), `<leader>s*` - поиск, `<leader>u*` - toggles (`uw`/`uh`/`ub`/`ud`), `<leader>d*` - отладка, `<leader>t*` - тесты, `<leader>w*` - окна. Сохранение - `<C-s>`, направляющая - 120 колонок.
 - Встроенные команды Vim и стандартные shortcuts плагинов, включая `<`/`>` в Neo-tree, Shift+Tab в completion и встроенные `[b`/`]b`, `[d`/`]d`, `K`, сохраняются. Подсказки префиксов и повторяемый submode `<leader>w` обслуживает `mini.clue` (`delay = 300`); `which-key.nvim` не используется.
-- Раскладка управляется модулем `lua/custom/layout.lua` через системный `im-select`: при `InsertLeave`, `CmdlineLeave`, `TermLeave` и `FocusGained` (в Normal) раскладка асинхронно переключается на `com.apple.keylayout.ABC`, а при `InsertEnter` возвращается раскладка, сохранённая при последнем `InsertLeave`. `langmap` остаётся страховкой на ~40 мс окно переключения; RU-дублей маппингов нет.
+- Раскладка управляется модулем `lua/custom/layout.lua` через системный `im-select`: при `InsertLeave`, `CmdlineLeave`, `TermLeave` и `FocusGained` (в Normal) раскладка асинхронно переключается на `com.apple.keylayout.ABC`, а при `InsertEnter` возвращается раскладка, сохранённая при последнем `InsertLeave`. Устаревшие ответы после возврата в Insert или потери фокуса игнорируются. Переключения выполняются последовательно. `langmap` остаётся страховкой на ~40 мс окно переключения; RU-дублей маппингов нет.
 - Окна: фокус - `<C-h/j/k/l>`, быстрые сплиты - `<leader>-` (вниз) и `<leader>|` (вправо), остальное - в submode `<leader>w` (`h/j/k/l`, `v`/`s`, `d`/`q`, `o`, `e`, `x`/`r`, `,`/`.`/`-`/`=`). Встроенный `<C-w>` сохранён, но не обязателен. `<Esc><Esc>` для выхода из terminal mode задан buffer-local только в нижнем терминале `<leader>ft`, чтобы не замедлять `Esc` в LazyGit.
 - Option+Backspace (`<M-BS>`) в Insert удаляет предыдущее слово по стандартной семантике `<C-w>` и сохраняет Insert.
 - Git (buffer-local): `]h`/`[h` - переход по hunks, `<leader>ghs`/`ghr` - stage/reset hunk, `<leader>ghS`/`ghR` - stage/reset буфера, `<leader>ghp`/`ghi` - preview hunk, `<leader>ghb` - blame line, `<leader>ghd`/`ghD` - diff с индексом / предыдущим коммитом, `<leader>ghf`/`ghq` - hunks репозитория/файла в quickfix list, `<leader>ub`/`ud` - toggle blame/word diff.
@@ -39,6 +39,8 @@
 - Парные скобки, теги и ключевые слова (`if`/`elif`/`else`/`end` и т.п.) подсвечивает и связывает по `%` плагин `vim-matchup` ([lua/custom/plugins/matchup.lua](lua/custom/plugins/matchup.lua)) с `deferred = 1`, `offscreen = { method = 'popup' }` и отключённым виртуальным текстом конца блока (`matchup_treesitter_disable_virtual_text = 1`).
 - Отступы как в PyCharm/GoLand: 4 пробела, для Lua, JS, TS, JSON, HTML и CSS - 2; tab отображается шириной 4 колонки. Приоритет: `.editorconfig`, затем определенная guess-indent ширина, затем ftplugins и defaults. В файле с табуляцией уровень равен одному tab (`shiftwidth = 0`).
 - guess-indent в `lua/custom/plugins/editor.lua` запускается на `FileType` после ftplugins, не на `BufReadPost`, результат которого они перезаписали бы.
+- Для Go, HTML и YAML остаются встроенные отступы при активной подсветке Treesitter. В YAML после `- name: value` пустая строка сразу выравнивается по ключу.
+- В Python `<leader>cf` для посимвольного и построчного выделения запускает только `ruff_format`. Прямоугольное выделение отклоняется. Для буфера и сохранения действуют оба шага Ruff.
 - Python использует `python#GetIndent`, не treesitter: убранный вручную отступ пустой строки не возвращается; после `return`, `raise`, `pass`, `break`, `continue` строка выходит из блока; внутри скобок - один уровень с закрывающей скобкой на уровне открывающей строки (`g:python_indent`), как в ruff format.
 - conform форматирует при сохранении только filetypes из `formatters_by_ft` и сообщает об ошибках форматтера (`notify_on_error = true`). Для остальных не запускается и LSP fallback. ruff не предоставляет hover, чтобы не конкурировать с ty.
 - Для Python LSP и оба шага форматирования (`ruff check --fix`, затем `ruff format`) используют `~/.local/bin/project-ruff`. Сервер запускается из корня проекта открытого файла, форматтер ищет Ruff от каталога файла. Поиск ближайшего `.venv/bin/ruff` заканчивается на границе Git-репозитория. При отсутствии Ruff используется Mason. Ошибка проектного Ruff видна пользователю. Правила берутся из конфигурации проекта, без неё действуют defaults Ruff.
@@ -75,7 +77,6 @@
 - eslint требует `eslint.config.*` и пакет `eslint` в проекте, иначе ничего не сообщает.
 - Стандартный каталог схем taplo не загружается: схема явно задана только для `pyproject.toml`. Корень taplo требует `.git` или `taplo.toml`.
 - Для Dockerfile и SQL нет форматтера; sqls предоставляет только подсказки.
-- Treesitter indent начинает строку с колонки 0 после незакрытой `{` в Go или `<div>` в HTML; autopairs обычно предотвращает этот случай. В YAML то же происходит после `key:`; пока не исправлено.
 
 ## Неочевидные решения
 

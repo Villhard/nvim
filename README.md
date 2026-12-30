@@ -13,7 +13,7 @@ nvim
 
 - `init.lua` — базовые настройки, загрузка плагинов и точка входа
 - `lua/custom/plugins/` — модульные конфиги плагинов (`editor`, `telescope`, `neo-tree`, `lazygit`, `debug`, `test` и др.)
-- `lua/custom/layout.lua` — хелперы для навигации по окнам и работы с русской раскладкой
+- `lua/custom/layout.lua` — управление раскладкой macOS
 - `colors/mono.lua` — монохромная цветовая схема (генерируется из `mono-theme`)
 - `KEYMAPS.md` — полный справочник хоткеев
 - `SPEC.md` — заметки по архитектуре и инвариантам конфига
@@ -23,3 +23,16 @@ nvim
 - Neovim (актуальная стабильная версия через Homebrew)
 - `ripgrep`, `fd`, `git`, `lazygit`, `tree-sitter-cli`
 - Nerd Font (например, `JetBrainsMono Nerd Font Mono`)
+- `brew install daipeihust/tap/im-select` для автоматической смены раскладки на macOS
+- Go для сборки CursorTab. Для AI-подсказок отдельно нужен локальный Sweep на порту 18081
+- `~/.local/bin/project-ruff` из dotfiles для Python LSP и форматирования. Скрипт выбирает Ruff проекта или версию Mason
+
+## Проверка редактора
+
+После установки плагинов, парсеров и инструментов Mason выполни из корня конфига в отдельном процессе Neovim.
+
+```sh
+nvim --headless -n -i NONE --cmd 'lua vim.lsp.enable = function() end' +'luafile tests/editor.lua' +cquit
+```
+
+Тесты подменяют вызовы im-select, проверяют ввод, отступы и подсветку, запускают настоящий Ruff на временном файле. Скрипт сам завершает процесс, при сбое команда возвращает ненулевой код.

@@ -29,6 +29,20 @@ vim.api.nvim_create_autocmd('FileType', {
 -- one shiftwidth inside brackets and a closing bracket at the opening line, as ruff format does
 vim.g.python_indent = { open_paren = 'shiftwidth()', nested_paren = 'shiftwidth()', continue = 'shiftwidth()', closed_paren_align_last_line = false }
 
+-- When opening a line after "- name: value", native YAML only aligns the
+-- next key once its colon is typed. Keep that alignment while typing it.
+local M = {}
+function M.yaml_indent()
+  local line = vim.v.lnum
+  local prev = vim.fn.prevnonblank(line - 1)
+  if prev > 0 and vim.fn.getline(line):match '^%s*$' and vim.fn.getline(prev):match '^%s*%- [^:]+:%s+%S' then return vim.fn.indent(prev) + 2 end
+  return vim.fn.GetYAMLIndent(line)
+end
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'yaml',
+  callback = function(args) vim.bo[args.buf].indentexpr = "v:lua.require'custom.plugins.editor'.yaml_indent()" end,
+})
+
 -- Keep all text visible; no folding providers or mappings.
 vim.o.foldenable = false
 
@@ -79,3 +93,5 @@ vim.keymap.set('n', '<leader>ft', function()
   end
   vim.cmd.startinsert()
 end, { desc = 'Toggle terminal' })
+
+return M
