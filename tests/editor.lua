@@ -146,7 +146,77 @@ api.nvim_buf_set_lines(0, 0, -1, false, input)
 vim.bo.undofile = false
 vim.cmd 'silent write'
 check('on save', vim.fn.readfile(path), { 'x = 1', 'y = 2' })
+keys ' uf'
+api.nvim_buf_set_lines(0, 0, -1, false, input)
+vim.cmd 'silent write'
+check('skip format on save', vim.fn.readfile(path), input)
+keys ' cf'
+vim.wait(2000, function() return vim.fn.getline(1) == 'x = 1' end)
+check('manual still works', lines(), { 'x = 1', 'y = 2' })
+local sample = api.nvim_get_current_buf()
+vim.cmd 'new'
+local other = api.nvim_get_current_buf()
+check('toggle is local', vim.b.disable_autoformat, nil)
+vim.cmd 'close'
+check('toggle persists', vim.b.disable_autoformat, true)
+keys ' uf'
+api.nvim_buf_set_lines(0, 0, -1, false, input)
+vim.cmd 'silent write'
+check('format restored', vim.fn.readfile(path), { 'x = 1', 'y = 2' })
+local setreg, copied = vim.fn.setreg, nil
+vim.fn.setreg = function(reg, value, kind) copied = { reg, value, kind } end
+keys ' fy'
+vim.fn.setreg = setreg
+check('path clipboard', copied, { '+', vim.uv.fs_realpath(path), 'v' })
+vim.cmd('buffer ' .. other)
+keys ' <Tab>'
+check('alternate', api.nvim_get_current_buf(), sample)
+local dirty = api.nvim_create_buf(true, false)
+api.nvim_buf_set_lines(dirty, 0, -1, false, { 'unsaved' })
+local term = api.nvim_create_buf(true, false)
+api.nvim_open_term(term, {})
+keys ' bo'
+check('close clean', vim.fn.buflisted(other), 0)
+check('keep unsaved', vim.fn.buflisted(dirty), 1)
+check('keep terminal', api.nvim_buf_is_valid(term), true)
+check('keep current', api.nvim_get_current_buf(), sample)
 vim.fn.delete(path)
 vim.fn.delete(dir, 'd')
+local original = { 'aaa', '    bbb', 'ccc', 'ddd' }
+buffer('python', original)
+keys 'gg<M-k>'
+check('first line', lines(), original)
+keys 'G<M-j>'
+check('last line', lines(), original)
+keys 'ggj<M-j><M-j>'
+check('move twice', lines(), { 'aaa', 'ccc', 'ddd', '    bbb' })
+keys 'u'
+check('one undo', lines(), original)
+keys 'ggVj<M-j>'
+check('move lines', lines(), { 'ccc', 'aaa', '    bbb', 'ddd' })
+check('stay visual', vim.fn.mode(), 'V')
+keys '><lt>'
+check('shift keeps selection', vim.fn.mode(), 'V')
+keys '<Esc>'
+buffer('python', { 'abc', 'def' })
+keys 'gg cd'
+check('duplicate line', lines(), { 'abc', 'abc', 'def' })
+keys 'ggVj cd'
+check('duplicate lines', lines(), { 'abc', 'abc', 'abc', 'abc', 'def' })
+keys 'gg0vl cd'
+check('duplicate characters', vim.fn.getline(1), 'ababc')
+buffer('python', { 'abc', 'def' })
+keys 'gg0<C-v>jl cd'
+check('duplicate block', lines(), { 'ababc', 'dedef' })
+buffer('python', { 'тест', 'abc' })
+keys 'gg0lvh cd'
+check('reverse unicode selection', vim.fn.getline(1), 'тетест')
+keys 'G0V>>'
+check('repeat shift', vim.fn.indent(2), 8)
+keys '<Esc>'
+local ns = api.nvim_create_namespace 'editor-test'
+vim.diagnostic.set(ns, 0, { { lnum = 0, col = 0, message = 'test diagnostic' } })
+keys 'gg0 ce'
+check('diagnostic float', #api.nvim_list_wins(), 2)
 print(('editor: %d passed, %d failed'):format(passed, failed))
 vim.cmd(failed > 0 and 'cquit!' or 'qa!')

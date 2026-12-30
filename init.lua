@@ -196,6 +196,8 @@ do
 
   -- Diagnostic Config & Keymaps
   --  See `:help vim.diagnostic.Opts`
+  vim.keymap.set('n', '<leader>ce', function() vim.diagnostic.open_float { scope = 'cursor' } end, { desc = 'Diagnostic at cursor' })
+  vim.keymap.set('n', '<leader>cl', '<cmd>lsp restart<CR>', { desc = 'Restart LSP for buffer' })
   vim.diagnostic.config {
     update_in_insert = false,
     severity_sort = true,
@@ -904,6 +906,7 @@ do
       ruff_format = { command = project_ruff },
     },
     format_on_save = function(bufnr)
+      if vim.b[bufnr].disable_autoformat then return end
       if formatters_by_ft[vim.bo[bufnr].filetype] then
         return { timeout_ms = 1000 }
       else
@@ -915,6 +918,12 @@ do
     },
     formatters_by_ft = formatters_by_ft,
   }
+
+  vim.keymap.set('n', '<leader>uf', function()
+    if not formatters_by_ft[vim.bo.filetype] then return vim.notify('No format-on-save for this filetype') end
+    vim.b.disable_autoformat = not vim.b.disable_autoformat
+    vim.notify('Format on save: ' .. (vim.b.disable_autoformat and 'off' or 'on'))
+  end, { desc = 'Toggle format on save for buffer' })
 
   vim.keymap.set({ 'n', 'x' }, '<leader>cf', function()
     local mode = vim.fn.mode()

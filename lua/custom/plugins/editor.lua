@@ -46,8 +46,52 @@ vim.api.nvim_create_autocmd('FileType', {
 -- Keep all text visible; no folding providers or mappings.
 vim.o.foldenable = false
 
+-- Vertical moves keep the original indentation, including hand-aligned code.
+require('mini.move').setup {
+  mappings = { left = '', right = '', line_left = '', line_right = '' },
+  options = { reindent_linewise = false },
+}
+vim.keymap.set('x', '<', '<gv', { desc = 'Indent left and reselect' })
+vim.keymap.set('x', '>', '>gv', { desc = 'Indent right and reselect' })
+vim.keymap.set('n', '<leader>cd', '<cmd>copy .<CR>', { desc = 'Duplicate line' })
+vim.keymap.set('x', '<leader>cd', function()
+  if not vim.bo.modifiable then return end
+  local mode = vim.fn.mode()
+  local start, finish = vim.fn.getpos 'v', vim.fn.getpos '.'
+  local opts = { type = mode, exclusive = vim.o.selection == 'exclusive' }
+  local text = vim.fn.getregion(start, finish, opts)
+  local positions = vim.fn.getregionpos(start, finish, opts)
+  if #positions == 0 then return end
+  local last = positions[mode == '\22' and 1 or #positions][2]
+  vim.cmd.normal { vim.keycode '<Esc>', bang = true }
+  vim.fn.setpos('.', last)
+  vim.api.nvim_put(text, mode, true, true)
+end, { desc = 'Duplicate selection' })
+
 -- Buffer management (LazyVim convention; built-in `[b` / `]b` cycle listed buffers).
 vim.keymap.set('n', '<leader>bd', function() require('mini.bufremove').delete(0, false) end, { desc = 'Delete buffer' })
+
+vim.keymap.set('n', '<leader><Tab>', function()
+  local alt = vim.fn.bufnr '#'
+  if alt < 1 then return vim.notify('No alternate buffer') end
+  vim.cmd.buffer(alt)
+end, { desc = 'Alternate buffer' })
+vim.keymap.set('n', '<leader>bo', function()
+  if vim.bo.buftype ~= '' or not vim.bo.buflisted then return end
+  local current = vim.api.nvim_get_current_buf()
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if buf ~= current and vim.api.nvim_buf_is_valid(buf) then
+      local opts = vim.bo[buf]
+      if opts.buflisted and opts.buftype == '' and not opts.modified then require('mini.bufremove').delete(buf, false) end
+    end
+  end
+end, { desc = 'Close other unmodified file buffers' })
+vim.keymap.set('n', '<leader>fy', function()
+  local path = vim.api.nvim_buf_get_name(0)
+  if path == '' or vim.bo.buftype ~= '' then return vim.notify('No file path', vim.log.levels.WARN) end
+  vim.fn.setreg('+', path, 'v')
+  vim.notify('Copied ' .. path)
+end, { desc = 'Copy absolute file path' })
 
 -- Window management under `<leader>w` (repeatable submode configured in mini.clue).
 vim.keymap.set('n', '<leader>wv', '<cmd>vsplit<CR>', { desc = 'Split right' })
