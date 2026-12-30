@@ -10,8 +10,9 @@ local function check(label, actual, expected)
   end
 end
 
--- Delay im-select responses deterministically without changing the macOS input source.
-local system = vim.system
+if vim.fn.has 'mac' == 1 then
+  -- Delay im-select responses deterministically without changing the macOS input source.
+  local system = vim.system
 local queue = {}
 vim.system = function(cmd, opts, callback)
   if cmd[1] ~= 'im-select' then return system(cmd, opts, callback) end
@@ -66,8 +67,9 @@ event 'InsertEnter'
 event 'FocusLost'
 finish()
 check('no queued restore after blur', #queue, 0)
-api.nvim_clear_autocmds { group = 'custom-layout' }
-vim.system = system
+  api.nvim_clear_autocmds { group = 'custom-layout' }
+  vim.system = system
+end
 
 local function keys(seq) api.nvim_feedkeys(vim.keycode(seq), 'xt', false) end
 local function buffer(ft, lines)

@@ -1,10 +1,14 @@
 -- mono (colors/mono.lua, generated from ~/.config/mono-theme/mono.py), light/dark auto-synced with macOS appearance.
+-- Outside macOS, let Neovim detect terminal background (OSC 11) and load mono without forcing light.
+
+if vim.fn.has 'mac' ~= 1 then
+  vim.cmd.colorscheme 'mono'
+  return
+end
 
 local function detect_background()
-  if vim.fn.has 'mac' == 1 then
-    local ok, apple_interface_style = pcall(vim.fn.system, { 'defaults', 'read', '-g', 'AppleInterfaceStyle' })
-    if ok and apple_interface_style:match 'Dark' then return 'dark' end
-  end
+  local ok, apple_interface_style = pcall(vim.fn.system, { 'defaults', 'read', '-g', 'AppleInterfaceStyle' })
+  if ok and apple_interface_style:match 'Dark' then return 'dark' end
   return 'light'
 end
 

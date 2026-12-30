@@ -9,6 +9,10 @@ vim.opt.langmap = 'ФИСВУАПРШОЛДЬТЩЗЙКЫЕГМЦЧНЯ;ABCDEFGH
   .. 'фисвуапршолдьтщзйкыегмцчня;abcdefghijklmnopqrstuvwxyz,'
   .. [[ю.ё`х[ъ]э'Ж:Б<Ю>Э"Х{Ъ}Ё~]]
 
+local group = vim.api.nvim_create_augroup('custom-layout', { clear = true })
+
+if vim.fn.has 'mac' ~= 1 then return end
+
 if vim.fn.executable(IM) ~= 1 then
   vim.schedule(function() vim.notify('layout: `' .. IM .. '` not found in PATH; automatic layout switching disabled', vim.log.levels.WARN) end)
   return
@@ -67,8 +71,6 @@ local function to_en(save_for_insert)
     if current ~= '' and current ~= EN then switch_to(EN) end
   end)
 end
-
-local group = vim.api.nvim_create_augroup('custom-layout', { clear = true })
 
 vim.api.nvim_create_autocmd('InsertLeave', {
   group = group,
