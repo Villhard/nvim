@@ -510,7 +510,7 @@ do
   -- default behavior. For example, here we set the section for
   -- cursor location to LINE:COLUMN
   ---@diagnostic disable-next-line: duplicate-set-field
-  statusline.section_location = function() return '%2l:%-2v' end
+  statusline.section_location = function() return require('custom.ai').label() .. ' %2l:%-2v' end
 
   -- ... and there is more!
   --  Check out: https://github.com/nvim-mini/mini.nvim
@@ -953,19 +953,15 @@ do
   vim.pack.add { { src = gh 'L3MON4D3/LuaSnip', version = vim.version.range '2.*' } }
   require('luasnip').setup {}
 
-  -- `friendly-snippets` contains a variety of premade snippets.
-  --    See the README about individual language/framework/plugin snippets:
-  --    https://github.com/rafamadriz/friendly-snippets
-  --
-  -- vim.pack.add { gh 'rafamadriz/friendly-snippets' }
-  -- require('luasnip.loaders.from_vscode').lazy_load()
+  require 'custom.snippets'
 
   -- [[ Local Next-Edit Predictions ]]
   vim.pack.add { gh 'cursortab/cursortab.nvim' }
+  local ai = require 'custom.ai'
   require('cursortab').setup {
     provider = {
       type = 'sweep',
-      url = 'http://127.0.0.1:18081',
+      url = ai.url,
       completion_path = '/v1/completions',
       model = 'sweep-next-edit',
       max_tokens = 256,
@@ -1029,11 +1025,12 @@ do
     completion = {
       -- By default, you may press `<c-space>` to show the documentation.
       -- Optionally, set `auto_show = true` to show the documentation after a delay.
-      documentation = { auto_show = false, auto_show_delay_ms = 500 },
+      documentation = { auto_show = true, auto_show_delay_ms = 500 },
     },
 
     sources = {
-      default = { 'lsp', 'path', 'snippets' },
+      default = { 'lsp', 'path', 'snippets', 'buffer' },
+      providers = { lsp = { fallbacks = {} }, path = { fallbacks = {} }, buffer = { score_offset = -5, min_keyword_length = 3 } },
     },
 
     snippets = { preset = 'luasnip' },

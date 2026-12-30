@@ -94,6 +94,10 @@
 | `Space g h d` / `D` | Diff с индексом / с последним коммитом |
 | `Space f t` | Нижний терминал (выход в Normal - `Esc Esc`) |
 
+### Completion
+- `Space u a` включает и отключает CursorTab. В Insert `Enter` принимает выбранный пункт Blink, `Tab` принимает готовую AI-правку или идёт к следующему полю, `Shift-Tab` возвращает назад.
+- LuaSnip для Python - `main`, `dc`, `test`, `fixture`, `param`. Для Go - `ife`, `test`, `bench`, `table`.
+
 ## Реже, но под рукой
 - **Переключатели UI (`Space u …`):** `u w` перенос строк, `u h` inlay hints, `u b` inline git blame, `u d` word diff.
 - **Тесты (`Space t …`):** `t r` ближайший, `t t` текущий файл, `t s` панель summary, `t o` вывод.

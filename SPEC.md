@@ -29,6 +29,8 @@
 
 ### Completion, AI и snippets
 
+- Локальные шаблоны живут в `lua/custom/snippets.lua`. Blink добавляет слова буферов от трёх символов с приоритетом -5. Документация появляется через 500 мс.
+- `<leader>ua` переключает CursorTab. Statusline проверяет RPC-канал и отдельно локальный HTTP /health при старте, фокусе и входе в Insert с интервалом от 15 секунд. Проверка не отправляет код. HTTP 200 не гарантирует генерацию.
 - blink.cmp использует preset `enter`: `<CR>` принимает выбранный item перед остатком слова; без выбранного item сохраняет обычное поведение Enter. Tab не принимает items blink.
 - В Insert Tab принимает готовую подсказку CursorTab независимо от видимости меню blink и закрывает меню после приема. Если AI-подсказки нет, порядок: LuaSnip вперед, native fallback. Ожидающий AI не перехватывает Tab и не ставит прием будущего результата в очередь. Shift-Tab - LuaSnip назад/fallback, без partial accept AI.
 - В Normal нет AI mapping Tab: сохраняется native jumplist. Esc отклоняет подсказки.

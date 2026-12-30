@@ -1,0 +1,35 @@
+return function(check, buffer, keys)
+  local ls = require 'luasnip'
+  for ft, count in pairs { python = 5, go = 4 } do
+    local snippets = ls.get_snippets(ft)
+    check(ft .. ' snippets', #snippets, count)
+    for _, snippet in ipairs(snippets) do
+      buffer(ft, { '' })
+      ls.snip_expand(snippet)
+      check('expand ' .. snippet.trigger, vim.fn.getline '.' ~= '' or vim.fn.line '$' > 1, true)
+      ls.unlink_current()
+      keys '<Esc>'
+    end
+  end
+  local provider = require('blink.cmp.sources.buffer').new {}
+  for _, ft in ipairs { 'markdown', 'sql', 'yaml' } do
+    buffer(ft, { 'project_name', 'pro' })
+    local words
+    provider:get_buf_items(vim.api.nvim_get_current_buf(), false):map(function(result) words = result end)
+    vim.wait(1000, function() return words ~= nil end)
+    check(ft .. ' buffer', vim.tbl_contains(words, 'project_name'), true)
+  end
+  local config = require 'blink.cmp.config'
+  check('Enter', config.keymap['<CR>'][1], 'accept')
+  check('Tab', config.keymap['<Tab>'][2], 'snippet_forward')
+  check('docs', config.completion.documentation.auto_show_delay_ms, 500)
+  local ai = require 'custom.ai'
+  keys ' ua'
+  check('toggle off', ai.label(), 'AI off')
+  keys ' ua'
+  local daemon = require 'cursortab.daemon'
+  local status = daemon.get_channel_status
+  daemon.get_channel_status = function() return {} end
+  check('daemon missing', ai.label(), 'AI daemon?')
+  daemon.get_channel_status = status
+end

@@ -220,5 +220,7 @@ keys 'gg0 ce'
 check('diagnostic float', #api.nvim_list_wins(), 2)
 local check_structure = dofile 'tests/structure.lua'
 check_structure(check, buffer, keys, lines)
+local check_completion = dofile 'tests/completion.lua'
+check_completion(check, buffer, keys)
 print(('editor: %d passed, %d failed'):format(passed, failed))
 vim.cmd(failed > 0 and 'cquit!' or 'qa!')
