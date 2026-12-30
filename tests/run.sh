@@ -5,6 +5,8 @@ for suite in editor search; do
   nvim --headless -n -i NONE --cmd 'lua vim.lsp.enable = function() end' "+luafile tests/$suite.lua" +cquit
   echo
 done
+nvim --headless -n -i NONE --cmd 'lua vim.lsp.enable = function() end' "+luafile tests/starter.lua"
+echo
 project=$(mktemp -d)
 trap 'rm -rf "$project"' EXIT
 printf '[tool.ruff]\n' > "$project/pyproject.toml"
