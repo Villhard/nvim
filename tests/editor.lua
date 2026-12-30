@@ -224,5 +224,6 @@ local check_completion = dofile 'tests/completion.lua'
 check_completion(check, buffer, keys)
 local check_debug = dofile 'tests/debug.lua'
 check_debug(check, buffer, keys)
+dofile 'tests/ui.lua'(check, buffer, keys)
 print(('editor: %d passed, %d failed'):format(passed, failed))
 vim.cmd(failed > 0 and 'cquit!' or 'qa!')

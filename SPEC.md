@@ -11,13 +11,16 @@
 - Основа - kickstart.nvim в `init.lua`; плагины - встроенный `vim.pack` с `nvim-pack-lock.json`, без lazy-loading.
 - Модули `lua/custom/plugins/` загружаются через `custom.plugins` в неопределенном порядке. Каждый сам добавляет все зависимости через `vim.pack.add`, включая общие (`nvim-nio`), и не зависит от выполнения соседних модулей.
 - Language servers, форматтеры и debug adapters устанавливаются через mason (`mason-tool-installer`), а не системными средствами.
-- В [colors/mono.lua](colors/mono.lua) генератор `~/.config/mono-theme/mono.py` меняет только палитру между `-- mono:begin` и `-- mono:end`; подсветка ниже задается вручную. Источник правил темы - `~/Documents/notes/mono-theme.md`, раздел Neovim.
+- В [colors/mono.lua](colors/mono.lua) генератор `~/.config/mono-theme/mono.py` меняет только палитру между `-- mono:begin` и `-- mono:end`; подсветка ниже задается вручную. Источник правил темы - `~/Documents/notes/projects/mono-theme/mono-theme.md`, раздел Neovim.
 
 ## Контракты
 
+- В каждом окне отдельно включаются путь с nvim-navic (`Space u p`) и относительные номера в Normal (`Space u n`). Оба выключены при старте. В окне уже 60 колонок видно только имя файла. Без символов LSP остаётся путь.
+- Минимальный контраст на фоне и строке курсора для комментариев 3:1, для ключевых слов 4.5:1.
+
 ### Клавиши и раскладки
 
-- Маппинги следуют конвенции LazyVim (см. полную шпаргалку в [KEYMAPS.md](KEYMAPS.md)): `<leader>e` - дерево файлов, `<leader><space>` / `<leader>ff` - файлы, `<leader>/` / `<leader>sg` - grep по проекту, `<leader>,` / `<leader>fb` - буферы, `<leader>fr` - недавние, `<leader>ft` - нижний терминал, `<leader>gg` - LazyGit, `<leader>c*` - код (`ca`/`cr`/`cf`/`cd`/`ce`/`cl`), `<leader>s*` - поиск, `<leader>u*` - toggles (`uw`/`uh`/`ub`/`ud`/`uf`), `<leader>d*` - отладка, `<leader>t*` - тесты, `<leader>w*` - окна. Сохранение - `<C-s>`, направляющая - 120 колонок.
+- Маппинги следуют конвенции LazyVim (см. полную шпаргалку в [KEYMAPS.md](KEYMAPS.md)): `<leader>e` - дерево файлов, `<leader><space>` / `<leader>ff` - файлы, `<leader>/` / `<leader>sg` - grep по проекту, `<leader>,` / `<leader>fb` - буферы, `<leader>fr` - недавние, `<leader>ft` - нижний терминал, `<leader>gg` - LazyGit, `<leader>c*` - код (`ca`/`cr`/`cf`/`cd`/`ce`/`cl`), `<leader>s*` - поиск, `<leader>u*` - toggles (`uw`/`uh`/`ub`/`ud`/`uf`/`ua`/`up`/`un`), `<leader>d*` - отладка, `<leader>t*` - тесты, `<leader>w*` - окна. Сохранение - `<C-s>`, направляющая - 120 колонок.
 - Встроенные команды Vim и стандартные shortcuts плагинов, включая `<`/`>` в Neo-tree, Shift+Tab в completion и встроенные `[b`/`]b`, `[d`/`]d`, `K`, сохраняются. Подсказки префиксов и повторяемый submode `<leader>w` обслуживает `mini.clue` (`delay = 300`); `which-key.nvim` не используется.
 - Раскладка управляется модулем `lua/custom/layout.lua` через системный `im-select`: при `InsertLeave`, `CmdlineLeave`, `TermLeave` и `FocusGained` (в Normal) раскладка асинхронно переключается на `com.apple.keylayout.ABC`, а при `InsertEnter` возвращается раскладка, сохранённая при последнем `InsertLeave`. Устаревшие ответы после возврата в Insert или потери фокуса игнорируются. Переключения выполняются последовательно. `langmap` остаётся страховкой на ~40 мс окно переключения; RU-дублей маппингов нет.
 - Окна: фокус - `<C-h/j/k/l>`, быстрые сплиты - `<leader>-` (вниз) и `<leader>|` (вправо), остальное - в submode `<leader>w` (`h/j/k/l`, `v`/`s`, `d`/`q`, `o`, `e`, `x`/`r`, `,`/`.`/`-`/`=`). Встроенный `<C-w>` сохранён, но не обязателен. `<Esc><Esc>` для выхода из terminal mode задан buffer-local только в нижнем терминале `<leader>ft`, чтобы не замедлять `Esc` в LazyGit.

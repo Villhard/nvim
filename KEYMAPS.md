@@ -99,7 +99,7 @@
 - LuaSnip для Python - `main`, `dc`, `test`, `fixture`, `param`. Для Go - `ife`, `test`, `bench`, `table`.
 
 ## Реже, но под рукой
-- **Переключатели UI (`Space u …`):** `u w` перенос строк, `u h` inlay hints, `u b` inline git blame, `u d` word diff.
+- **Переключатели UI (`Space u …`):** `u p` путь и символы LSP, `u n` относительные номера в Normal, `u w` перенос строк, `u h` inlay hints, `u b` inline git blame, `u d` word diff.
 - **Тесты (`Space t …`):** `t r` ближайший, `t t` текущий файл, `t s` панель summary, `t o` вывод.
 - **Отладка (`Space d …`):** `d c` старт/continue, `d b` breakpoint, `d o` step over, `d i` step into, `d O` step out, `d t` stop, `d u` toggle UI.
 - **Прочее:** `Space s r` повторить последний поиск Telescope, `Space s k` поиск по всем маппингам, `Space s n` файлы конфига Neovim, `Opt-Backspace` в Insert удаляет слово.
