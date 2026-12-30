@@ -97,7 +97,6 @@ end
 -- Set up colorscheme
 vim.cmd "set termguicolors"
 vim.cmd 'let g:colors_name = "mono"'
-vim.cmd("set background=" .. bg)
 
 -- =============================================================================
 -- BASE GROUPS

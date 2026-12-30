@@ -13,60 +13,60 @@ end
 if vim.fn.has 'mac' == 1 then
   -- Delay im-select responses deterministically without changing the macOS input source.
   local system = vim.system
-local queue = {}
-vim.system = function(cmd, opts, callback)
-  if cmd[1] ~= 'im-select' then return system(cmd, opts, callback) end
-  table.insert(queue, { target = cmd[2], finish = callback })
-end
-local function event(name) api.nvim_exec_autocmds(name, { group = 'custom-layout' }) end
-local function finish(layout)
-  local request = assert(table.remove(queue, 1))
-  request.finish { code = 0, stdout = layout or '' }
-  vim.wait(10)
-end
-local ru, en = 'com.apple.keylayout.Russian', 'com.apple.keylayout.ABC'
-event 'InsertLeave'
-event 'FocusLost'
-finish(ru)
-check('stale read after blur', #queue, 0)
-queue = {}
-event 'FocusGained'
-finish(en)
-event 'InsertLeave'
-event 'InsertEnter'
-finish(ru)
-check('immediate re-entry', #queue, 0)
-queue = {}
-event 'InsertLeave'
-finish(ru)
-check('switch to normal', queue[1] and queue[1].target, en)
-event 'InsertEnter'
-check('serialize pending switch', #queue, 1)
-finish()
-check('restore after pending switch', queue[1] and queue[1].target, ru)
-finish()
-check('idle', #queue, 0)
-for _, name in ipairs { 'CmdlineLeave', 'TermLeave' } do
-  event(name)
+  local queue = {}
+  vim.system = function(cmd, opts, callback)
+    if cmd[1] ~= 'im-select' then return system(cmd, opts, callback) end
+    table.insert(queue, { target = cmd[2], finish = callback })
+  end
+  local function event(name) api.nvim_exec_autocmds(name, { group = 'custom-layout' }) end
+  local function finish(layout)
+    local request = assert(table.remove(queue, 1))
+    request.finish { code = 0, stdout = layout or '' }
+    vim.wait(10)
+  end
+  local ru, en = 'com.apple.keylayout.Russian', 'com.apple.keylayout.ABC'
+  event 'InsertLeave'
+  event 'FocusLost'
   finish(ru)
-  check(name, queue[1] and queue[1].target, en)
+  check('stale read after blur', #queue, 0)
+  queue = {}
+  event 'FocusGained'
+  finish(en)
+  event 'InsertLeave'
+  event 'InsertEnter'
+  finish(ru)
+  check('immediate re-entry', #queue, 0)
+  queue = {}
+  event 'InsertLeave'
+  finish(ru)
+  check('switch to normal', queue[1] and queue[1].target, en)
+  event 'InsertEnter'
+  check('serialize pending switch', #queue, 1)
   finish()
-end
-event 'InsertLeave'
-event 'CmdlineLeave'
-finish(ru)
-check('superseded read', #queue, 1)
-finish(ru)
-finish()
-event 'InsertEnter'
-check('retain Insert language across command line', queue[1] and queue[1].target, ru)
-if #queue > 0 then finish() end
-event 'InsertLeave'
-finish(ru)
-event 'InsertEnter'
-event 'FocusLost'
-finish()
-check('no queued restore after blur', #queue, 0)
+  check('restore after pending switch', queue[1] and queue[1].target, ru)
+  finish()
+  check('idle', #queue, 0)
+  for _, name in ipairs { 'CmdlineLeave', 'TermLeave' } do
+    event(name)
+    finish(ru)
+    check(name, queue[1] and queue[1].target, en)
+    finish()
+  end
+  event 'InsertLeave'
+  event 'CmdlineLeave'
+  finish(ru)
+  check('superseded read', #queue, 1)
+  finish(ru)
+  finish()
+  event 'InsertEnter'
+  check('retain Insert language across command line', queue[1] and queue[1].target, ru)
+  if #queue > 0 then finish() end
+  event 'InsertLeave'
+  finish(ru)
+  event 'InsertEnter'
+  event 'FocusLost'
+  finish()
+  check('no queued restore after blur', #queue, 0)
   api.nvim_clear_autocmds { group = 'custom-layout' }
   vim.system = system
 end
@@ -227,5 +227,17 @@ check_completion(check, buffer, keys)
 local check_debug = dofile 'tests/debug.lua'
 check_debug(check, buffer, keys)
 dofile 'tests/ui.lua'(check, buffer, keys)
+
+local saved_bg = vim.o.background
+vim.o.background = 'light'
+vim.cmd.colorscheme 'mono'
+check('mono light normal bg', api.nvim_get_hl(0, { name = 'Normal' }).bg, 0xeeeeee)
+vim.o.background = 'dark'
+vim.cmd.colorscheme 'mono'
+check('mono dark normal bg', api.nvim_get_hl(0, { name = 'Normal' }).bg, 0x1c1c1c)
+check('SyncTheme only on macOS', vim.fn.exists ':SyncTheme' == 2, vim.fn.has 'mac' == 1)
+vim.o.background = saved_bg
+vim.cmd.colorscheme 'mono'
+
 print(('editor: %d passed, %d failed'):format(passed, failed))
 vim.cmd(failed > 0 and 'cquit!' or 'qa!')
