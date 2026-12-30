@@ -23,6 +23,20 @@ return function(check, buffer, keys)
   check('Enter', config.keymap['<CR>'][1], 'accept')
   check('Tab', config.keymap['<Tab>'][2], 'snippet_forward')
   check('docs', config.completion.documentation.auto_show_delay_ms, 500)
+  local cursortab = require 'cursortab'
+  local accept, hidden = cursortab.accept, false
+  local tab = config.keymap['<Tab>'][1]
+  local cmp = { hide = function() hidden = true end }
+  cursortab.accept = function() return true end
+  check('AI accepts Tab', tab(cmp), true)
+  check('AI dismisses menu', hidden, true)
+  cursortab.accept = function() return false end
+  check('Tab continues without AI', tab(cmp), false)
+  buffer('python', { '' })
+  keys 'i<Tab>x<CR>y<Esc>'
+  check('Tab indentation', vim.fn.indent(1), 4)
+  check('Enter newline', vim.fn.line '$', 2)
+  cursortab.accept = accept
   local ai = require 'custom.ai'
   keys ' ua'
   check('toggle off', ai.label(), 'AI off')

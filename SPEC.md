@@ -8,8 +8,9 @@
 
 ## Архитектура
 
-- Основа - kickstart.nvim в `init.lua`; плагины - встроенный `vim.pack` с `nvim-pack-lock.json`, без lazy-loading.
-- Модули `lua/custom/plugins/` загружаются через `custom.plugins` в неопределенном порядке. Каждый сам добавляет все зависимости через `vim.pack.add`, включая общие (`nvim-nio`), и не зависит от выполнения соседних модулей.
+- `init.lua` подключает options, keymaps, autocmds, packages и plugins. Лидеры устанавливаются до маппингов, хуки сборки до первого `vim.pack.add`.
+- Порядок задан в `lua/custom/plugins/init.lua`. Telescope настраивается один раз до LSP. Форматирование и LSP используют общий путь из `custom.project_ruff`.
+- `nvim-pack-lock.json` хранит публичные URL и проверенные ревизии плагинов. После обновления запускай `bash tests/run.sh` (см. [README.md](README.md)).
 - Language servers, форматтеры и debug adapters устанавливаются через mason (`mason-tool-installer`), а не системными средствами.
 - В [colors/mono.lua](colors/mono.lua) генератор `~/.config/mono-theme/mono.py` меняет только палитру между `-- mono:begin` и `-- mono:end`; подсветка ниже задается вручную. Источник правил темы - `~/Documents/notes/projects/mono-theme/mono-theme.md`, раздел Neovim.
 
@@ -101,7 +102,7 @@
 
 ## Неочевидные решения
 
-- `vim.pack` вместо lazy.nvim: уже используется kickstart и не требует внешнего bootstrap; возможная замена затронет только загрузку плагинов.
+- `vim.pack` вместо lazy.nvim: входит в Neovim и поддерживает восстановление ревизий; возможная замена затронет только загрузку плагинов.
 - neotest-golang вместо заброшенного neotest-go.
 - `hurl` вместо kulala.nvim: с v6.33.1 последний требует закрытый `kulala-core` с лицензионным токеном (README плагина).
 - nvim-autopairs вместо mini.pairs: учет treesitter и обработка кавычек по языкам.

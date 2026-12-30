@@ -11,7 +11,9 @@ nvim
 
 ## Структура
 
-- `init.lua` — базовые настройки, загрузка плагинов и точка входа
+- `init.lua` - порядок запуска модулей
+- `lua/custom/` - опции, клавиши, автокоманды и сборка плагинов в `options.lua`, `keymaps.lua`, `autocmds.lua`, `packages.lua`
+- `lua/custom/plugins/init.lua` - явный список плагинных модулей в порядке загрузки
 - `lua/custom/plugins/` — модульные конфиги плагинов (`editor`, `telescope`, `neo-tree`, `lazygit`, `debug`, `test` и др.)
 - `lua/custom/search.lua` - общие исключения для Telescope, Neo-tree и grug-far
 - `lua/custom/layout.lua` — управление раскладкой macOS
@@ -22,22 +24,25 @@ nvim
 
 ## Зависимости
 
-- Neovim (актуальная стабильная версия через Homebrew)
+- Neovim 0.12 (проверено на 0.12.6), make и компилятор C
 - `ripgrep`, `fd`, `git`, `lazygit`, `tree-sitter-cli`
 - Nerd Font (например, `JetBrainsMono Nerd Font Mono`)
 - `brew install daipeihust/tap/im-select` для автоматической смены раскладки на macOS
 - Go для сборки CursorTab. Для AI-подсказок отдельно нужен локальный Sweep на порту 18081
 - `~/.local/bin/project-ruff` из dotfiles для Python LSP и форматирования. Скрипт выбирает Ruff проекта или версию Mason
 
+## Версии плагинов
+
+При первой установке `vim.pack` берёт ревизии из `nvim-pack-lock.json`. Для уже установленного профиля после `git pull` перезапусти Neovim, выполни `:lua vim.pack.update(nil, { target = 'lockfile' })`, проверь список и подтверди изменения. Затем перезапусти редактор. Для обновления до новых версий используй `:lua vim.pack.update()`. Проверяй diff lockfile вместе с конфигом. Версии инструментов Mason и парсеров Treesitter устанавливаются отдельно.
+
 ## Проверка редактора
 
-После установки плагинов, парсеров и инструментов Mason выполни из корня конфига в отдельном процессе Neovim.
+После установки плагинов, парсеров и инструментов Mason выполни из корня установленного конфига.
 
 ```sh
-nvim --headless -n -i NONE --cmd 'lua vim.lsp.enable = function() end' +'luafile tests/editor.lua' +cquit
-nvim --headless -n -i NONE --cmd 'lua vim.lsp.enable = function() end' +'luafile tests/search.lua' +cquit
+bash tests/run.sh
 ```
 
-Тесты подменяют вызовы im-select, проверяют ввод, отступы, подсветку, выбор определений и обмен аргументов, запускают настоящий Ruff на временном файле. Скрипт сам завершает процесс, при сбое команда возвращает ненулевой код.
+Три отдельных headless-процесса проверяют ввод, отступы, раскладку с подменой im-select, Ruff, поиск и замены во временном Git-репозитории, горячие клавиши, Git HEAD плагинов и перезапуск настоящих ty и Ruff. При ошибке скрипт завершается с ненулевым кодом.
 
-Проверки поиска создают временный Git-репозиторий. В нём запускаются fd, ripgrep, Telescope и grug-far с выборочной и массовой заменой.
+На macOS отдельно проверь в терминале переключение RU/EN после Esc и возврата в Insert, Alt-j/k и контраст обеих тем. Для проверки AI нужен запущенный Sweep, для отладки - реальные проекты с pytest или go test и адаптерами Mason.
