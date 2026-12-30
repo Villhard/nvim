@@ -13,6 +13,7 @@ nvim
 
 - `init.lua` — базовые настройки, загрузка плагинов и точка входа
 - `lua/custom/plugins/` — модульные конфиги плагинов (`editor`, `telescope`, `neo-tree`, `lazygit`, `debug`, `test` и др.)
+- `lua/custom/search.lua` - общие исключения для Telescope, Neo-tree и grug-far
 - `lua/custom/layout.lua` — управление раскладкой macOS
 - `lua/custom/structure.lua` и `queries/*/textobjects.scm` - объекты кода и навигация по аргументам
 - `colors/mono.lua` — монохромная цветовая схема (генерируется из `mono-theme`)
@@ -34,6 +35,9 @@ nvim
 
 ```sh
 nvim --headless -n -i NONE --cmd 'lua vim.lsp.enable = function() end' +'luafile tests/editor.lua' +cquit
+nvim --headless -n -i NONE --cmd 'lua vim.lsp.enable = function() end' +'luafile tests/search.lua' +cquit
 ```
 
 Тесты подменяют вызовы im-select, проверяют ввод, отступы, подсветку, выбор определений и обмен аргументов, запускают настоящий Ruff на временном файле. Скрипт сам завершает процесс, при сбое команда возвращает ненулевой код.
+
+Проверки поиска создают временный Git-репозиторий. В нём запускаются fd, ripgrep, Telescope и grug-far с выборочной и массовой заменой.

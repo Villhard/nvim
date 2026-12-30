@@ -1,86 +1,9 @@
--- Paths hidden from pickers. Three forms because each tool filters differently:
---   search_ignore_patterns — Lua patterns for telescope's file_ignore_patterns
---   find_files_command      — fd --exclude args for find_files
---   rg_search_args          — ripgrep --glob args for grep pickers
-local search_ignore_patterns = {
-  '%.DS_Store$',
-  '%.git/',
-  'docs/nxs/briefs/archive/',
-  'docs/nxs/plans/completed/',
-  '%.mypy_cache/',
-  '%.pytest_cache/',
-  '%.ruff_cache/',
-  '%.venv/',
-  '%.vscode/',
-  '__pycache__/',
-  'node_modules/',
-  'venv/',
-}
-
-local find_files_command = {
-  'fd',
-  '--type',
-  'f',
-  '--hidden',
-  '--no-ignore',
-  '--exclude',
-  '.DS_Store',
-  '--exclude',
-  '.git',
-  '--exclude',
-  'docs/nxs/briefs/archive',
-  '--exclude',
-  'docs/nxs/plans/completed',
-  '--exclude',
-  '.mypy_cache',
-  '--exclude',
-  '.pytest_cache',
-  '--exclude',
-  '.ruff_cache',
-  '--exclude',
-  '.venv',
-  '--exclude',
-  '.vscode',
-  '--exclude',
-  '__pycache__',
-  '--exclude',
-  'node_modules',
-  '--exclude',
-  'venv',
-}
-
-local rg_search_args = {
-  '--hidden',
-  '--no-ignore',
-  '--glob',
-  '!**/.DS_Store',
-  '--glob',
-  '!**/.git/**',
-  '--glob',
-  '!**/docs/nxs/briefs/archive/**',
-  '--glob',
-  '!**/docs/nxs/plans/completed/**',
-  '--glob',
-  '!**/.mypy_cache/**',
-  '--glob',
-  '!**/.pytest_cache/**',
-  '--glob',
-  '!**/.ruff_cache/**',
-  '--glob',
-  '!**/.venv/**',
-  '--glob',
-  '!**/.vscode/**',
-  '--glob',
-  '!**/__pycache__/**',
-  '--glob',
-  '!**/node_modules/**',
-  '--glob',
-  '!**/venv/**',
-}
+local search = require 'custom.search'
+local builtin = require 'telescope.builtin'
 
 require('telescope').setup {
   defaults = {
-    file_ignore_patterns = search_ignore_patterns,
+    file_ignore_patterns = search.patterns,
     layout_strategy = 'flex',
     sorting_strategy = 'ascending',
     path_display = { 'filename_first' },
@@ -94,9 +17,9 @@ require('telescope').setup {
     },
   },
   pickers = {
-    find_files = { find_command = find_files_command },
-    live_grep = { additional_args = function() return rg_search_args end },
-    grep_string = { additional_args = function() return rg_search_args end },
+    find_files = { find_command = function() return search.files(false) end },
+    live_grep = { additional_args = function() return search.grep(false) end },
+    grep_string = { additional_args = function() return search.grep(false) end },
   },
 }
 
@@ -109,3 +32,13 @@ vim.keymap.set('n', '<leader>/', '<cmd>Telescope live_grep<CR>', { desc = 'Grep 
 vim.keymap.set('n', '<leader>sg', '<cmd>Telescope live_grep<CR>', { desc = 'Grep project' })
 vim.keymap.set('n', '<leader>ss', '<cmd>Telescope lsp_document_symbols<CR>', { desc = 'Document symbols' })
 vim.keymap.set('n', '<leader>sS', '<cmd>Telescope lsp_dynamic_workspace_symbols<CR>', { desc = 'Workspace symbols' })
+
+vim.keymap.set('n', '<leader>fF', function() builtin.find_files { find_command = search.files(true) } end, { desc = 'Find files respecting ignore rules' })
+vim.keymap.set('n', '<leader>sG', function() builtin.live_grep { additional_args = search.grep(true) } end, { desc = 'Grep respecting ignore rules' })
+
+vim.pack.add { 'https://github.com/MagicDuck/grug-far.nvim' }
+local grug = require 'grug-far'
+grug.setup {
+  engines = { ripgrep = { extraArgs = table.concat(search.grep(true), ' ') } },
+}
+vim.keymap.set('n', '<leader>sR', function() grug.open() end, { desc = 'Search and replace across files' })

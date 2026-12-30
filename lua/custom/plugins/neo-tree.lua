@@ -1,3 +1,4 @@
+local search = require 'custom.search'
 vim.pack.add {
   'https://github.com/MunifTanjim/nui.nvim',
   'https://github.com/nvim-neo-tree/neo-tree.nvim',
@@ -34,15 +35,8 @@ require('neo-tree').setup {
       hide_dotfiles = false,
       hide_gitignored = false,
       hide_ignored = false,
-      hide_by_name = {
-        '.DS_Store', 'thumbs.db', '.git',
-        '.mypy_cache', '.pytest_cache', '.ruff_cache',
-        '.venv', '.vscode', '__pycache__', 'node_modules', 'venv',
-      },
-      hide_by_pattern = {
-        '*/docs/nxs/briefs/archive',
-        '*/docs/nxs/plans/completed',
-      },
+      hide_by_name = search.names,
+      hide_by_pattern = vim.deepcopy(search.paths),
     },
   },
 }
