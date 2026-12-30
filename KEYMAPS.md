@@ -103,3 +103,8 @@
 - **Тесты (`Space t …`):** `t r` ближайший, `t t` текущий файл, `t s` панель summary, `t o` вывод.
 - **Отладка (`Space d …`):** `d c` старт/continue, `d b` breakpoint, `d o` step over, `d i` step into, `d O` step out, `d t` stop, `d u` toggle UI.
 - **Прочее:** `Space s r` повторить последний поиск Telescope, `Space s k` поиск по всем маппингам, `Space s n` файлы конфига Neovim, `Opt-Backspace` в Insert удаляет слово.
+
+### Повторный запуск и отладка
+
+- `Space t d` - отладить ближайший тест, `Space t l` - повторить последний запуск с его стратегией, `Space t S` - выбрать выполняющийся тест для остановки.
+- `Space d r` - повторить запуск DAP, `Space d e` - вычислить выражение под курсором или выделение, `Space d B` - условный breakpoint, `Space d C` - снять все с подтверждением.
