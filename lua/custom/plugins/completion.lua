@@ -5,7 +5,7 @@ require 'custom.snippets'
 
 vim.pack.add { 'https://github.com/cursortab/cursortab.nvim' }
 local ai = require 'custom.ai'
-require('cursortab').setup {
+local cursor_options = {
   provider = {
     type = 'sweep',
     url = ai.url,
@@ -19,6 +19,13 @@ require('cursortab').setup {
   blink = { enabled = false },
   behavior = { enabled_modes = { 'insert' } },
 }
+
+-- A headless command can exit while CursorTab is still spawning its daemon.
+vim.api.nvim_create_autocmd('UIEnter', {
+  group = vim.api.nvim_create_augroup('custom-cursortab', { clear = true }),
+  once = true,
+  callback = function() require('cursortab').setup(cursor_options) end,
+})
 
 vim.pack.add { { src = 'https://github.com/saghen/blink.cmp', version = vim.version.range '1.*' } }
 

@@ -24,6 +24,17 @@ return function(check, buffer, keys)
   check('Tab', config.keymap['<Tab>'][2], 'snippet_forward')
   check('docs', config.completion.documentation.auto_show_delay_ms, 500)
   local cursortab = require 'cursortab'
+  check('headless startup skips CursorTab', vim.fn.exists ':CursortabToggle', 0)
+  local setup, starts = cursortab.setup, {}
+  cursortab.setup = function(opts) table.insert(starts, opts) end
+  for _ = 1, 2 do
+    vim.api.nvim_exec_autocmds('UIEnter', { group = 'custom-cursortab' })
+  end
+  cursortab.setup = setup
+  check('start CursorTab once for attached UIs', #starts, 1)
+  check('local completion provider', starts[1].provider.type, 'sweep')
+  check('private completion requests', starts[1].provider.privacy_mode, true)
+  check('completion data sharing disabled', starts[1].contribute_data, false)
   local accept, hidden = cursortab.accept, false
   local tab = config.keymap['<Tab>'][1]
   local cmp = { hide = function() hidden = true end }

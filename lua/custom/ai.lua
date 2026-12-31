@@ -4,7 +4,7 @@ local last, busy, health
 
 -- Probe only the local server. Never include a filename or buffer content.
 function M.refresh(force)
-  if busy or not daemon.is_enabled() then return end
+  if busy or #vim.api.nvim_list_uis() == 0 or not daemon.is_enabled() then return end
   if not force and last and vim.uv.now() - last < 15000 then return end
   busy, last = true, vim.uv.now()
   vim.system(
@@ -31,9 +31,9 @@ function M.label()
   return health or 'Sweep?'
 end
 
-vim.api.nvim_create_autocmd({ 'VimEnter', 'FocusGained', 'InsertEnter' }, { callback = function() M.refresh(false) end })
+vim.api.nvim_create_autocmd({ 'UIEnter', 'FocusGained', 'InsertEnter' }, { callback = function() M.refresh(false) end })
 vim.keymap.set('n', '<leader>ua', function()
-  vim.cmd.CursortabToggle()
+  require('cursortab').toggle()
   M.refresh(true)
   vim.cmd.redrawstatus()
 end, { desc = 'Toggle CursorTab' })

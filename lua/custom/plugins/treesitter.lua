@@ -19,8 +19,10 @@ local parsers = {
   'gowork',
   'javascript',
   'json',
+  'sql',
   'tsx',
   'typescript',
+  'yaml',
 }
 require('nvim-treesitter').install(parsers)
 
